@@ -2,16 +2,16 @@
 
 importer="texture"
 type="CompressedTexture2D"
-uid="uid://b5hq5yk7c3wld"
-path="res://.godot/imported/landing outline.png-603815707586086d36b4bcb043cd8301.ctex"
+uid="uid://b4cpbjoat0so4"
+path="res://.godot/imported/spell_button_pressed.png-4301ff18de574866e81fe7c89edc59c4.ctex"
 metadata={
 "vram_texture": false
 }
 
 [deps]
 
-source_file="res://Jungle Asset Pack/ Chacter with outline/sprites/landing outline.png"
-dest_files=["res://.godot/imported/landing outline.png-603815707586086d36b4bcb043cd8301.ctex"]
+source_file="res://Asset/button/spell_button_pressed.png"
+dest_files=["res://.godot/imported/spell_button_pressed.png-4301ff18de574866e81fe7c89edc59c4.ctex"]
 
 [params]
 

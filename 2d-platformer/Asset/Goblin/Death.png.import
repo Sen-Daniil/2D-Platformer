@@ -2,16 +2,16 @@
 
 importer="texture"
 type="CompressedTexture2D"
-uid="uid://b11bv8b282i5l"
-path="res://.godot/imported/jump outline.png-50477117a5adbd2d8a556c28dca75a78.ctex"
+uid="uid://dh5a65k1slm2p"
+path="res://.godot/imported/Death.png-4c8a37ae306966a2cc4394d9d2bc672e.ctex"
 metadata={
 "vram_texture": false
 }
 
 [deps]
 
-source_file="res://Jungle Asset Pack/ Chacter with outline/sprites/jump outline.png"
-dest_files=["res://.godot/imported/jump outline.png-50477117a5adbd2d8a556c28dca75a78.ctex"]
+source_file="res://Asset/Goblin/Death.png"
+dest_files=["res://.godot/imported/Death.png-4c8a37ae306966a2cc4394d9d2bc672e.ctex"]
 
 [params]
 
