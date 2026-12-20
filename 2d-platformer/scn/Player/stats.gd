@@ -19,7 +19,7 @@ var old_health = max_health
 
 var stamina = 50:
 	set(value):
-		stamina = value
+		stamina = clampf(value, 0.0, 100.0)
 		if stamina < 1:
 			emit_signal("no_stamina")
 var health:
@@ -45,8 +45,6 @@ func _process(delta: float) -> void:
 	stamina_bar.value = stamina
 	if stamina < 100:
 		stamina += 10 * delta
-	if stamina <= 0:
-		stamina = 0
 		
 func stamiba_consumtion():
 	stamina -= stamina_cost

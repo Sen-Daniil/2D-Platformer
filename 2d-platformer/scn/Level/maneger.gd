@@ -38,9 +38,14 @@ func save_game():
 	
 func load_game():
 	var file = FileAccess.open(save_path, FileAccess.READ)
-	Global.gold = file.get_var(Global.gold)
-	player.position.x = file.get_var(player.position.x)
-	player.position.y = file.get_var(player.position.y)
+	if file == null:
+		return
+	var saved_gold = file.get_var()
+	var x = file.get_var()
+	var y = file.get_var()
+	if saved_gold is int and (x is float or x is int) and (y is float or y is int):
+		Global.gold = saved_gold
+		player.position = Vector2(x, y)
 	
 func _on_save_pressed() -> void:
 	save_game()

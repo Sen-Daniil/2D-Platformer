@@ -2,7 +2,6 @@ extends Node2D
 
 
 @onready var player = $Player/Player
-@onready var voln_text = $CanvasLayer/Voln
 
 var skeleton_preload = preload("res://scn/Mobs/skeleton.tscn")
 var goblin_preload = preload("res://scn/Mobs/goblin.tscn")
@@ -26,8 +25,8 @@ func enemy_spawn():
 func _on_spawner_timeout() -> void:
 	enemy_spawn()
 	
-#func _on_spawner_2_timeout() -> void:
-	#enemy_spawn()
+func _on_spawner_2_timeout() -> void:
+	enemy_spawn()
 	
 func skeloton_spawn():
 	var skeleton = skeleton_preload.instantiate()
