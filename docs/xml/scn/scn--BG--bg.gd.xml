@@ -1,0 +1,27 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<class name="&quot;scn/BG/bg.gd&quot;" inherits="ParallaxBackground" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="https://raw.githubusercontent.com/godotengine/godot/master/doc/class.xsd">
+	<brief_description>
+		Прокручивает параллакс-фон уровня по горизонтали.
+	</brief_description>
+	<description>
+	</description>
+	<tutorials>
+	</tutorials>
+	<methods>
+		<method name="_process">
+			<return type="void" />
+			<param index="0" name="delta" type="float" />
+			<description>
+				Смещает фон влево пропорционально времени кадра [param delta].
+			</description>
+		</method>
+	</methods>
+	<members>
+		<member name="speed" type="int" setter="" getter="" default="100">
+		</member>
+	</members>
+	<constants>
+		<constant name="DEFAULT_SCROLL_SPEED" value="100">
+		</constant>
+	</constants>
+</class>

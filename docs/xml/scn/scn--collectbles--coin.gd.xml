@@ -1,0 +1,42 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<class name="&quot;scn/collectbles/coin.gd&quot;" inherits="CharacterBody2D" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="https://raw.githubusercontent.com/godotengine/godot/master/doc/class.xsd">
+	<brief_description>
+		Монета выпадает на платформу и доступна для подбора после приземления.
+	</brief_description>
+	<description>
+	</description>
+	<tutorials>
+	</tutorials>
+	<methods>
+		<method name="_ready">
+			<return type="void" />
+			<description>
+				Подбрасывает новую монету вверх со случайным разбросом по горизонтали.
+			</description>
+		</method>
+		<method name="_physics_process">
+			<return type="void" />
+			<param index="0" name="delta" type="float" />
+			<description>
+				Применяет гравитацию в воздухе и прекращает горизонтальное движение на полу.
+			</description>
+		</method>
+		<method name="_on_detector_body_entered">
+			<return type="void" />
+			<param index="0" name="_body" type="Node2D" />
+			<description>
+				После приземления запускает эффект подбора, добавляет одну монету и удаляет узел.
+			</description>
+		</method>
+	</methods>
+	<constants>
+		<constant name="HORIZONTAL_SCATTER" value="50">
+		</constant>
+		<constant name="BOUNCE_SPEED" value="-150">
+		</constant>
+		<constant name="BOUNCE_TIME" value="0.3">
+		</constant>
+		<constant name="PICKUP_FADE_TIME" value="0.5">
+		</constant>
+	</constants>
+</class>

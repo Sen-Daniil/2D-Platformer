@@ -1,5 +1,7 @@
 extends CanvasLayer
+## Хранит здоровье и выносливость игрока и обновляет полосы интерфейса.
 
+## Срабатывает при присваивании выносливости значения ниже единицы.
 signal no_stamina ()
 
 const DEFAULT_MAX_HEALTH = 120
@@ -21,11 +23,13 @@ var run_cost := DEFAULT_RUN_COST
 var old_health: Variant = max_health
 
 
+## Текущая выносливость. Сеттер ограничивает её диапазоном от нуля до максимума.
 var stamina: float = INITIAL_STAMINA:
 	set(value):
 		stamina = clampf(value, 0.0, MAX_STAMINA)
 		if stamina < 1:
 			emit_signal("no_stamina")
+## Текущее HP. Сеттер ограничивает значение, обновляет шкалу и показывает разницу HP.
 var health: Variant:
 	set(value):
 		health = clamp(value, 0, max_health)
@@ -44,20 +48,24 @@ var health: Variant:
 @onready var health_anim: AnimationPlayer = $"../HealthAnim"
 
 
+## Устанавливает полное здоровье и начальные значения шкалы здоровья.
 func _ready() -> void:
 	helth_text.modulate.a = 0
 	health = max_health
 	health_bar.max_value = health
 	health_bar.value = health
 
+## Обновляет шкалу выносливости и восстанавливает запас пропорционально [param delta].
 func _process(delta: float) -> void:
 	stamina_bar.value = stamina
 	if stamina < MAX_STAMINA:
 		stamina += STAMINA_REGEN_PER_SECOND * delta
 
+## Списывает стоимость активного действия из [member stamina_cost].
 func stamiba_consumtion() -> void:
 	stamina -= stamina_cost
 
 
+## Восстанавливает одну единицу здоровья при срабатывании таймера.
 func _on_health_regen_timeout() -> void:
 	health += 1

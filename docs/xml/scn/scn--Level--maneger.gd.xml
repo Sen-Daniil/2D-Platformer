@@ -1,0 +1,72 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<class name="&quot;scn/Level/maneger.gd&quot;" inherits="Node" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="https://raw.githubusercontent.com/godotengine/godot/master/doc/class.xsd">
+	<brief_description>
+		Связывает меню паузы с состоянием игры и сохраняет прогресс игрока.
+	</brief_description>
+	<description>
+	</description>
+	<tutorials>
+	</tutorials>
+	<methods>
+		<method name="_process">
+			<return type="void" />
+			<param index="0" name="_delta" type="float" />
+			<description>
+				Переключает паузу по [kbd]Esc[/kbd] и синхронизирует состояние игры с меню.
+			</description>
+		</method>
+		<method name="_on_resume_pressed">
+			<return type="void" />
+			<description>
+				Переключает флаг паузы при нажатии кнопки «Продолжить».
+			</description>
+		</method>
+		<method name="_on_quit_pressed">
+			<return type="void" />
+			<description>
+				Снимает паузу и возвращает игру из уровня в главное меню.
+			</description>
+		</method>
+		<method name="_on_menu_button_pressed">
+			<return type="void" />
+			<description>
+				Переключает флаг паузы по кнопке меню на уровне.
+			</description>
+		</method>
+		<method name="save_game">
+			<return type="void" />
+			<description>
+				Сохраняет золото, затем локальные координаты X и Y игрока.
+			</description>
+		</method>
+		<method name="load_game">
+			<return type="void" />
+			<description>
+				Восстанавливает золото и координаты игрока из [member save_path]. При ошибке открытия файла или неверном типе данных сохраняет текущие значения.
+			</description>
+		</method>
+		<method name="_on_save_pressed">
+			<return type="void" />
+			<description>
+				Сохраняет прогресс и переключает флаг паузы.
+			</description>
+		</method>
+		<method name="_on_load_pressed">
+			<return type="void" />
+			<description>
+				Пытается загрузить прогресс и переключает флаг паузы.
+			</description>
+		</method>
+	</methods>
+	<members>
+		<member name="game_paused" type="bool" setter="" getter="" default="false">
+		</member>
+		<member name="save_path" type="String" setter="" getter="" default="&quot;user://savegame.save&quot;">
+			Путь к файлу сохранения. Тесты подставляют сюда отдельный временный путь.
+		</member>
+		<member name="pause_menu" type="Control" setter="" getter="" default="&lt;unknown&gt;">
+		</member>
+		<member name="player" type="CharacterBody2D" setter="" getter="" default="&lt;unknown&gt;">
+		</member>
+	</members>
+</class>

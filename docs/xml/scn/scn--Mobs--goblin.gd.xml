@@ -1,0 +1,39 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<class name="&quot;scn/Mobs/goblin.gd&quot;" inherits="Enemy" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="https://raw.githubusercontent.com/godotengine/godot/master/doc/class.xsd">
+	<brief_description>
+		Гоблин использует состояния [Enemy] и реагирует на сигналы своего здоровья.
+	</brief_description>
+	<description>
+	</description>
+	<tutorials>
+	</tutorials>
+	<methods>
+		<method name="_on_mobs_health_no_health">
+			<return type="void" />
+			<description>
+				Переводит гоблина в состояние смерти после исчерпания здоровья.
+			</description>
+		</method>
+		<method name="_on_mobs_health_damage_received">
+			<return type="void" />
+			<description>
+				Запускает реакцию гоблина на урон через переход из покоя в состояние удара.
+			</description>
+		</method>
+		<method name="_on_area_2d_body_entered">
+			<return type="void" />
+			<param index="0" name="_body" type="Node2D" />
+			<description>
+				Задаёт гоблину скорость прыжка, когда тело входит в его область.
+			</description>
+		</method>
+	</methods>
+	<members>
+		<member name="health" type="Variant" setter="" getter="" default="&lt;unknown&gt;">
+		</member>
+	</members>
+	<constants>
+		<constant name="JUMP_VELOCITY" value="-400.0">
+		</constant>
+	</constants>
+</class>

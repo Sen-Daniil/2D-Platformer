@@ -1,0 +1,28 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<class name="&quot;scn/Menu/menu.gd&quot;" inherits="Node2D" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="https://raw.githubusercontent.com/godotengine/godot/master/doc/class.xsd">
+	<brief_description>
+		Управляет главным меню. Переход на уровень и выход ждут окончания звука кнопки.
+	</brief_description>
+	<description>
+	</description>
+	<tutorials>
+	</tutorials>
+	<methods>
+		<method name="_on_button_2_pressed">
+			<return type="void" />
+			<description>
+				Воспроизводит звук кнопки «Выход» и закрывает игру после его завершения.
+			</description>
+		</method>
+		<method name="_on_play_pressed">
+			<return type="void" />
+			<description>
+				Воспроизводит звук кнопки «Играть» и после него открывает уровень.
+			</description>
+		</method>
+	</methods>
+	<members>
+		<member name="buttons" type="AudioStreamPlayer" setter="" getter="" default="&lt;unknown&gt;">
+		</member>
+	</members>
+</class>

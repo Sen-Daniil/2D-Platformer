@@ -1,0 +1,123 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Справочник GDScript · 2D Platformer</title>
+  <style>
+    :root {
+      color-scheme: light;
+      font: 16px/1.6 "Segoe UI", system-ui, sans-serif;
+      --paper: #f5f6f1;
+      --white: #fff;
+      --ink: #1b2620;
+      --muted: #4b5e53;
+      --line: #d3ddd4;
+      --accent: #205936;
+      --dark: #172f25;
+      --mono: Consolas, "Liberation Mono", monospace;
+    }
+    * { box-sizing: border-box; }
+    body { margin: 0; color: var(--ink); background: var(--paper); }
+    h1, h2, h3, h4, p, ul, dl, dd { margin: 0; }
+    a { color: var(--accent); text-underline-offset: .2em; }
+    :focus-visible { outline: 2px solid #33724b; outline-offset: 4px; }
+    [hidden] { display: none !important; }
+    .masthead { padding: clamp(2.4rem, 5vw, 4.5rem) 1.25rem 2.5rem; color: #f3fbef; background: var(--dark); }
+    .masthead-inner, .layout { max-width: 1180px; margin-inline: auto; }
+    .project { font: 700 .88rem/1.4 var(--mono); color: #b7dcb6; }
+    h1 { margin-top: .5rem; font-size: clamp(2rem, 5vw, 3.75rem); line-height: 1.08; letter-spacing: -.035em; }
+    .masthead p { margin-top: .85rem; max-width: 48rem; color: #cfe0d1; }
+    .metrics { display: flex; flex-wrap: wrap; gap: .75rem 2rem; margin-top: 1.25rem; }
+    .metrics div { display: flex; align-items: baseline; gap: .5rem; }
+    .metrics dt { order: 2; color: #cfe0d1; font-size: .88rem; }
+    .metrics dd { font: 700 1.25rem/1.4 var(--mono); }
+    .layout { display: grid; grid-template-columns: minmax(12rem, 16rem) minmax(0, 1fr); gap: 2.5rem; padding: 2rem 1.25rem 4rem; }
+    .sidebar { position: sticky; top: 1.25rem; align-self: start; max-height: calc(100dvh - 2.5rem); overflow: auto; }
+    nav h2 { margin: 1.25rem 0 .4rem; font-size: .95rem; }
+    nav ul { padding: 0; list-style: none; }
+    nav a { display: block; padding: .3rem .1rem; font: .82rem/1.4 var(--mono); overflow-wrap: anywhere; }
+    label { display: block; margin-bottom: .35rem; font-weight: 650; }
+    input { width: 100%; padding: .65rem .75rem; border: 1px solid #8a9e90; border-radius: .4rem; background: var(--white); color: var(--ink); font: inherit; }
+    .status { margin-top: .35rem; font-size: .85rem; color: var(--muted); }
+    .group + .group { margin-top: 2.5rem; }
+    .group > h2 { margin-bottom: .8rem; font-size: 1.25rem; }
+    .script { padding: clamp(1rem, 3vw, 1.6rem); margin-bottom: 1rem; background: var(--white); border: 1px solid var(--line); border-radius: .65rem; scroll-margin-top: 1rem; }
+    .script:target { border-color: var(--accent); }
+    .script-header { display: flex; gap: .75rem; flex-wrap: wrap; justify-content: space-between; align-items: start; }
+    h3 { font: 700 clamp(1.05rem, 2.4vw, 1.32rem)/1.35 var(--mono); overflow-wrap: anywhere; }
+    .script-header p { color: var(--muted); font-size: .85rem; }
+    .xml-link { font: .86rem/1.4 var(--mono); }
+    .description { margin-top: .7rem; }
+    h4 { margin: 1.2rem 0 .35rem; font-size: .92rem; color: var(--accent); }
+    .entry { padding: .65rem 0; border-top: 1px solid var(--line); }
+    dt { overflow-wrap: anywhere; }
+    dd { color: var(--muted); }
+    code, kbd { font-family: var(--mono); font-size: .9em; }
+    .description code, dd code, kbd { padding: .1em .28em; border-radius: .2em; background: #eaf2e8; color: var(--dark); }
+    .empty { padding: 1.25rem; border: 1px solid var(--line); border-radius: .65rem; }
+    @media (max-width: 720px) {
+      .layout { grid-template-columns: minmax(0, 1fr); gap: 1.5rem; }
+      .sidebar { position: static; max-height: none; }
+      nav ul { columns: 2 10rem; }
+    }
+    @media print {
+      .sidebar, .xml-link { display: none; }
+      .layout { display: block; }
+      .script { background: white; }
+      dt { break-after: avoid; }
+    }
+  </style>
+</head>
+<body>
+  <header class="masthead">
+    <div class="masthead-inner">
+      <div class="project">2D Platformer</div>
+      <h1>Справочник GDScript</h1>
+      <p>Функции, сигналы и свойства из исходного кода проекта. Описания получены из комментариев <code>##</code> через XML-экспорт Godot.</p>
+      <dl class="metrics">
+        <div><dt>XML-описаний</dt><dd>$document_count</dd></div>
+        <div><dt>функций</dt><dd>$function_count</dd></div>
+      </dl>
+    </div>
+  </header>
+  <div class="layout">
+    <aside class="sidebar">
+      <div id="searchBox" hidden>
+        <label for="query">Поиск по справке</label>
+        <input type="search" id="query" placeholder="Например, load_game" autocomplete="off">
+        <p id="status" class="status" aria-live="polite"></p>
+      </div>
+      <nav aria-label="Содержание">$navigation</nav>
+    </aside>
+    <main>
+      <p id="empty" class="empty" hidden>Ничего не найдено. Попробуй другое имя функции или слово из описания.</p>
+      $content
+    </main>
+  </div>
+  <script>
+    const query = document.querySelector("#query");
+    const sections = Array.from(document.querySelectorAll(".script"), script => ({
+      element: script,
+      link: document.querySelector('nav a[href="#' + script.id + '"]').closest("li"),
+      text: script.textContent.toLocaleLowerCase("ru")
+    }));
+    document.querySelector("#searchBox").hidden = false;
+    query.addEventListener("input", () => {
+      const terms = query.value.trim().toLocaleLowerCase("ru").split(/\s+/).filter(Boolean);
+      let found = 0;
+      for (const section of sections) {
+        const matches = terms.every(term => section.text.includes(term));
+        section.element.hidden = !matches;
+        section.link.hidden = !matches;
+        found += Number(matches);
+      }
+      for (const group of document.querySelectorAll(".group")) {
+        group.hidden = !group.querySelector(".script:not([hidden])");
+      }
+      document.querySelector("#empty").hidden = found > 0;
+      document.querySelector("#status").textContent = terms.length ? "Найдено разделов: " + found : "";
+    });
+  </script>
+</body>
+</html>

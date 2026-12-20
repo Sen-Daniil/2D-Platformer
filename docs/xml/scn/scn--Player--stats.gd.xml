@@ -1,0 +1,92 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<class name="&quot;scn/Player/stats.gd&quot;" inherits="CanvasLayer" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="https://raw.githubusercontent.com/godotengine/godot/master/doc/class.xsd">
+	<brief_description>
+		Хранит здоровье и выносливость игрока и обновляет полосы интерфейса.
+	</brief_description>
+	<description>
+	</description>
+	<tutorials>
+	</tutorials>
+	<methods>
+		<method name="_ready">
+			<return type="void" />
+			<description>
+				Устанавливает полное здоровье и начальные значения шкалы здоровья.
+			</description>
+		</method>
+		<method name="_process">
+			<return type="void" />
+			<param index="0" name="delta" type="float" />
+			<description>
+				Обновляет шкалу выносливости и восстанавливает запас пропорционально [param delta].
+			</description>
+		</method>
+		<method name="stamiba_consumtion">
+			<return type="void" />
+			<description>
+				Списывает стоимость активного действия из [member stamina_cost].
+			</description>
+		</method>
+		<method name="_on_health_regen_timeout">
+			<return type="void" />
+			<description>
+				Восстанавливает одну единицу здоровья при срабатывании таймера.
+			</description>
+		</method>
+	</methods>
+	<members>
+		<member name="max_health" type="int" setter="" getter="" default="120">
+		</member>
+		<member name="stamina_cost" type="int" setter="" getter="" default="1">
+		</member>
+		<member name="attack_cost" type="int" setter="" getter="" default="10">
+		</member>
+		<member name="block_cost" type="float" setter="" getter="" default="0.5">
+		</member>
+		<member name="slide_cost" type="int" setter="" getter="" default="20">
+		</member>
+		<member name="run_cost" type="float" setter="" getter="" default="0.4">
+		</member>
+		<member name="old_health" type="Variant" setter="" getter="" default="max_health">
+		</member>
+		<member name="stamina" type="float" setter="@stamina_setter" getter="" default="50.0">
+			Текущая выносливость. Сеттер ограничивает её диапазоном от нуля до максимума.
+		</member>
+		<member name="health" type="Variant" setter="@health_setter" getter="">
+			Текущее HP. Сеттер ограничивает значение, обновляет шкалу и показывает разницу HP.
+		</member>
+		<member name="health_bar" type="TextureProgressBar" setter="" getter="" default="&lt;unknown&gt;">
+		</member>
+		<member name="stamina_bar" type="TextureProgressBar" setter="" getter="" default="&lt;unknown&gt;">
+		</member>
+		<member name="helth_text" type="Label" setter="" getter="" default="&lt;unknown&gt;">
+		</member>
+		<member name="health_anim" type="AnimationPlayer" setter="" getter="" default="&lt;unknown&gt;">
+		</member>
+	</members>
+	<signals>
+		<signal name="no_stamina">
+			<description>
+				Срабатывает при присваивании выносливости значения ниже единицы.
+			</description>
+		</signal>
+	</signals>
+	<constants>
+		<constant name="DEFAULT_MAX_HEALTH" value="120">
+		</constant>
+		<constant name="DEFAULT_ATTACK_COST" value="10">
+		</constant>
+		<constant name="DEFAULT_BLOCK_COST" value="0.5">
+		</constant>
+		<constant name="DEFAULT_SLIDE_COST" value="20">
+		</constant>
+		<constant name="DEFAULT_RUN_COST" value="0.4">
+		</constant>
+		<constant name="INITIAL_STAMINA" value="50.0">
+		</constant>
+		<constant name="MAX_STAMINA" value="100.0">
+		</constant>
+		<constant name="STAMINA_REGEN_PER_SECOND" value="10.0">
+		</constant>
+	</constants>
+</class>

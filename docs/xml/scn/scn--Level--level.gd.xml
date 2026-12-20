@@ -1,0 +1,70 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<class name="&quot;scn/Level/level.gd&quot;" inherits="Node2D" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="https://raw.githubusercontent.com/godotengine/godot/master/doc/class.xsd">
+	<brief_description>
+		Создаёт врагов по сигналам таймеров уровня.
+	</brief_description>
+	<description>
+	</description>
+	<tutorials>
+	</tutorials>
+	<methods>
+		<method name="enemy_spawn">
+			<return type="void" />
+			<description>
+				Случайно выбирает скелета или гоблина и создаёт его в зоне этого типа врага.
+			</description>
+		</method>
+		<method name="_on_spawner_timeout">
+			<return type="void" />
+			<description>
+				Просит создать одного врага при срабатывании первого таймера.
+			</description>
+		</method>
+		<method name="_on_spawner_2_timeout">
+			<return type="void" />
+			<description>
+				Просит создать одного врага при срабатывании второго таймера.
+			</description>
+		</method>
+		<method name="skeloton_spawn">
+			<return type="void" />
+			<description>
+				Создаёт скелета на случайной горизонтальной позиции в левой части уровня.
+			</description>
+		</method>
+		<method name="skeloton_spawn2">
+			<return type="void" />
+			<description>
+				Использует ту же зону появления скелета, что и [method skeloton_spawn].
+			</description>
+		</method>
+		<method name="goblin_spawn">
+			<return type="void" />
+			<description>
+				Создаёт гоблина на случайной горизонтальной позиции в правой части уровня.
+			</description>
+		</method>
+	</methods>
+	<members>
+		<member name="player" type="CharacterBody2D" setter="" getter="" default="&lt;unknown&gt;">
+		</member>
+	</members>
+	<constants>
+		<constant name="SKELETON_SPAWN_LEFT" value="-250">
+		</constant>
+		<constant name="SKELETON_SPAWN_RIGHT" value="-200">
+		</constant>
+		<constant name="SKELETON_SPAWN_Y" value="250">
+		</constant>
+		<constant name="GOBLIN_SPAWN_LEFT" value="2900">
+		</constant>
+		<constant name="GOBLIN_SPAWN_RIGHT" value="2910">
+		</constant>
+		<constant name="GOBLIN_SPAWN_Y" value="140">
+		</constant>
+		<constant name="SKELETON_SCENE" value="&lt;Object&gt;">
+		</constant>
+		<constant name="GOBLIN_SCENE" value="&lt;Object&gt;">
+		</constant>
+	</constants>
+</class>
