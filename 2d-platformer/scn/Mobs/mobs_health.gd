@@ -13,11 +13,7 @@ var health = 100:
 	set (value):
 		health = value
 		health_bar.value = health
-		if health <= 0:
-			health_bar.visible = false
-		else:
-			health_bar.visible = true
-		health_bar.visible = true
+		health_bar.visible = health > 0
 		
 
 func _ready():
