@@ -1,6 +1,9 @@
 # Player input, animation callbacks and state dispatch share the player scene.
-# gdlint:ignore-file:file-length=271
+# gdlint:ignore-file:file-length=303
 extends CharacterBody2D
+## Управляет движением, боем и состояниями игрока.
+##
+## Ввод обрабатывается на шагах физики, а часть переходов ждёт конца анимации.
 
 enum {
 	MOVE,
@@ -44,10 +47,13 @@ var jump_count := false
 @onready var smack: AudioStreamPlayer = $Sound/Smack
 @onready var hurt: AudioStreamPlayer = $Sound/Hurt
 
+## Подключает игрока к глобальному сигналу вражеского удара.
 func _ready() -> void:
 	Signals.connect("enemy_attack", Callable (self, "_on_damage_received"))
 
 
+## На шаге физики применяет гравитацию, обновляет состояние и перемещает игрока.
+## Публикует текущие урон и позицию для других сцен.
 func _physics_process(delta: float) -> void:
 
 	if not is_on_floor():
@@ -69,6 +75,7 @@ func _physics_process(delta: float) -> void:
 	Global.player_pos = self.position
 
 
+## Вызывает обработчик текущего состояния игрока.
 func _update_state() -> void:
 	match state:
 		MOVE:
@@ -97,6 +104,7 @@ func _update_state() -> void:
 			jump_state()
 
 
+## Применяет горизонтальное движение, расход на бег и переходы в наземные действия.
 func move_state() -> void:
 	var direction := Input.get_axis("left", "right")
 	_move_horizontally(direction)
@@ -104,6 +112,7 @@ func move_state() -> void:
 	_update_ground_actions()
 
 
+## Меняет скорость, анимацию и сторону атаки по направлению [param direction].
 func _move_horizontally(direction: float) -> void:
 	if direction != 0:
 		velocity.x = direction * SPEED * run_speed
@@ -121,6 +130,7 @@ func _move_horizontally(direction: float) -> void:
 		$AttackDirection.rotation_degrees = 0
 
 
+## Включает ускорение и расход выносливости при беге, если игрок не истощён.
 func _update_run_speed() -> void:
 	if Input.is_action_pressed("run") and not recovery:
 		# При одновременном нажатии обеих клавиш направление равно нулю.
@@ -131,6 +141,7 @@ func _update_run_speed() -> void:
 	run_speed = 1.0
 
 
+## По вводу и запасу выносливости выбирает блок, атаку или подкат.
 func _update_ground_actions() -> void:
 	if recovery or velocity.y != 0:
 		return
@@ -142,6 +153,7 @@ func _update_ground_actions() -> void:
 	_try_slide()
 
 
+## Проверяет ввод, движение и выносливость для перехода в подкат.
 func _try_slide() -> void:
 	if Input.is_action_pressed("slide1") and Input.is_action_pressed("slide2") and velocity.x != 0:
 		stats.stamina_cost = stats.slide_cost
@@ -149,6 +161,7 @@ func _try_slide() -> void:
 			state = SLIDE
 
 
+## Удерживает блок, расходует выносливость и останавливает движение по горизонтали.
 func block_state() -> void:
 	stats.stamina -= stats.block_cost
 	velocity.x = 0
@@ -156,36 +169,45 @@ func block_state() -> void:
 	if Input.is_action_just_released("block") or recovery == true:
 		state = MOVE
 
+## Запускает анимацию подката и возвращает управление после её завершения.
 func slide_state() -> void:
 
 	animation_player.play("Slide")
 	await animation_player.animation_finished
 	state = MOVE
 
+## Начинает первую атаку цепочки и запускает задержку после её анимации.
 func attack_state() -> void:
 	await _play_combo_attack(0, &"Attack", ATTACK2)
 
 
+## Проигрывает второй удар и при продолжении комбо переводит к третьему.
 func attack2_state() -> void:
 	await _play_combo_attack(ATTACK2 - ATTACK, &"Attack2", ATTACK3)
 
 
+## Проигрывает третий удар и при продолжении комбо переводит к четвёртому.
 func attack3_state() -> void:
 	await _play_combo_attack(ATTACK3 - ATTACK, &"Attack3", ATTACK4)
 
 
+## Проигрывает четвёртый удар и при продолжении комбо переводит к пятому.
 func attack4_state() -> void:
 	await _play_combo_attack(ATTACK4 - ATTACK, &"Attack4", ATTACK5)
 
 
+## Проигрывает пятый удар и при продолжении комбо переводит к шестому.
 func attack5_state() -> void:
 	await _play_combo_attack(ATTACK5 - ATTACK, &"Attack5", ATTACK6)
 
 
+## Проигрывает последний удар серии и возвращает игрока к движению.
 func attack6_state() -> void:
 	await _play_combo_attack(ATTACK6 - ATTACK, &"Attack6", MOVE)
 
 
+## Задаёт стоимость и множитель удара для шага [param step] и запускает анимацию.
+## При вводе в окно комбо разрешает переход к [param next_state].
 func _play_combo_attack(step: int, animation: StringName, next_state: int) -> void:
 	stats.stamina_cost = stats.attack_cost
 	damage_multiplir = COMBO_DAMAGE_MULTIPLIERS[step]
@@ -201,19 +223,23 @@ func _play_combo_attack(step: int, animation: StringName, next_state: int) -> vo
 	state = MOVE
 
 
+## Открывает возможность продолжить комбо до завершения текущей анимации.
 func combo1() -> void:
 	combo = true
 	await animation_player.animation_finished
 	combo = false
 
+## Временно блокирует начало новой атаки.
 func attack_freeze() -> void:
 	attack_cooldown = true
 	await get_tree().create_timer(0.5).timeout
 	attack_cooldown = false
 
+## Возвращает управление после перехода в состояние получения урона.
 func damage_state() -> void:
 	state = MOVE
 
+## После анимации смерти удаляет игрока и возвращает игру в главное меню.
 func death_state() -> void:
 	velocity.x = 0
 	animation_player.play("Death")
@@ -222,6 +248,7 @@ func death_state() -> void:
 	get_tree().change_scene_to_file.bind("res://scn/Menu/menu.tscn").call_deferred()
 
 
+## Выполняет прыжок с земли или расходует доступный второй прыжок в воздухе.
 func jump_state() -> void:
 	if velocity.y != 0 and jump_count == true:
 		jump_count = false
@@ -239,6 +266,8 @@ func jump_state() -> void:
 		state = MOVE
 
 
+## Применяет входящий урон. Блок делит его пополам, подкат поглощает полностью.
+## Если здоровье исчерпано, переводит игрока в состояние смерти.
 func _on_damage_received(enemy_damage: Variant) -> void:
 	if state == BLOCK:
 		smack.play()
@@ -253,11 +282,13 @@ func _on_damage_received(enemy_damage: Variant) -> void:
 		stats.health = 0
 		state = DEATH
 
+## После истощения включает режим восстановления на две секунды.
 func _on_stats_no_stamina() -> void:
 	recovery = true
 	await get_tree().create_timer(2).timeout
 	recovery = false
 
+## Воспроизводит звук и вспышку попадания, плавно сбрасывает скорость.
 func damage_anim() -> void:
 	hurt.play()
 	self.modulate = Color.RED
@@ -265,6 +296,7 @@ func damage_anim() -> void:
 	tween.parallel().tween_property(self, "velocity", Vector2.ZERO, DAMAGE_FLASH_DURATION)
 	tween.parallel().tween_property(self, "modulate", Color.WHITE, DAMAGE_FLASH_DURATION)
 
+## Запускает одноразовый выброс частиц при шаге.
 func steps() -> void:
 	leafs.emitting = true
 	leafs.one_shot = true

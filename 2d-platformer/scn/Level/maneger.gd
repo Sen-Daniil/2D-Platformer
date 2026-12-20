@@ -1,13 +1,16 @@
 extends Node
+## Связывает меню паузы с состоянием игры и сохраняет прогресс игрока.
 
 
 var game_paused: bool = false
+## Путь к файлу сохранения. Тесты подставляют сюда отдельный временный путь.
 var save_path := "user://savegame.save"
 
 @onready var pause_menu: Control = $"../CanvasLayer/PauseMenu"
 @onready var player: CharacterBody2D = $"../Player/Player"
 
 
+## Переключает паузу по [kbd]Esc[/kbd] и синхронизирует состояние игры с меню.
 func _process(_delta: float) -> void:
 	if Input.is_action_just_pressed("ui_cancel"):
 		game_paused = !game_paused
@@ -19,23 +22,29 @@ func _process(_delta: float) -> void:
 		get_tree().paused = false
 		pause_menu.hide()
 
+## Переключает флаг паузы при нажатии кнопки «Продолжить».
 func _on_resume_pressed() -> void:
 	game_paused = !game_paused
 
+## Снимает паузу и возвращает игру из уровня в главное меню.
 func _on_quit_pressed() -> void:
 	get_tree().paused = false
 	get_tree().change_scene_to_file("res://scn/Menu/menu.tscn")
 
 
+## Переключает флаг паузы по кнопке меню на уровне.
 func _on_menu_button_pressed() -> void:
 	game_paused = !game_paused
 
+## Сохраняет золото, затем локальные координаты X и Y игрока.
 func save_game() -> void:
 	var file := FileAccess.open(save_path, FileAccess.WRITE)
 	file.store_var(Global.gold)
 	file.store_var(player.position.x)
 	file.store_var(player.position.y)
 
+## Восстанавливает золото и координаты игрока из [member save_path].
+## При ошибке открытия файла или неверном типе данных сохраняет текущие значения.
 func load_game() -> void:
 	var file := FileAccess.open(save_path, FileAccess.READ)
 	if file == null:
@@ -47,10 +56,12 @@ func load_game() -> void:
 		Global.gold = saved_gold
 		player.position = Vector2(x, y)
 
+## Сохраняет прогресс и переключает флаг паузы.
 func _on_save_pressed() -> void:
 	save_game()
 	game_paused = !game_paused
 
+## Пытается загрузить прогресс и переключает флаг паузы.
 func _on_load_pressed() -> void:
 	load_game()
 	game_paused = !game_paused

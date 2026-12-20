@@ -1,0 +1,249 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<class name="&quot;scn/Player/player.gd&quot;" inherits="CharacterBody2D" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="https://raw.githubusercontent.com/godotengine/godot/master/doc/class.xsd">
+	<brief_description>
+		Управляет движением, боем и состояниями игрока.
+	</brief_description>
+	<description>
+		Ввод обрабатывается на шагах физики, а часть переходов ждёт конца анимации.
+	</description>
+	<tutorials>
+	</tutorials>
+	<methods>
+		<method name="_ready">
+			<return type="void" />
+			<description>
+				Подключает игрока к глобальному сигналу вражеского удара.
+			</description>
+		</method>
+		<method name="_physics_process">
+			<return type="void" />
+			<param index="0" name="delta" type="float" />
+			<description>
+				На шаге физики применяет гравитацию, обновляет состояние и перемещает игрока. Публикует текущие урон и позицию для других сцен.
+			</description>
+		</method>
+		<method name="_update_state">
+			<return type="void" />
+			<description>
+				Вызывает обработчик текущего состояния игрока.
+			</description>
+		</method>
+		<method name="move_state">
+			<return type="void" />
+			<description>
+				Применяет горизонтальное движение, расход на бег и переходы в наземные действия.
+			</description>
+		</method>
+		<method name="_move_horizontally">
+			<return type="void" />
+			<param index="0" name="direction" type="float" />
+			<description>
+				Меняет скорость, анимацию и сторону атаки по направлению [param direction].
+			</description>
+		</method>
+		<method name="_update_run_speed">
+			<return type="void" />
+			<description>
+				Включает ускорение и расход выносливости при беге, если игрок не истощён.
+			</description>
+		</method>
+		<method name="_update_ground_actions">
+			<return type="void" />
+			<description>
+				По вводу и запасу выносливости выбирает блок, атаку или подкат.
+			</description>
+		</method>
+		<method name="_try_slide">
+			<return type="void" />
+			<description>
+				Проверяет ввод, движение и выносливость для перехода в подкат.
+			</description>
+		</method>
+		<method name="block_state">
+			<return type="void" />
+			<description>
+				Удерживает блок, расходует выносливость и останавливает движение по горизонтали.
+			</description>
+		</method>
+		<method name="slide_state">
+			<return type="void" />
+			<description>
+				Запускает анимацию подката и возвращает управление после её завершения.
+			</description>
+		</method>
+		<method name="attack_state">
+			<return type="void" />
+			<description>
+				Начинает первую атаку цепочки и запускает задержку после её анимации.
+			</description>
+		</method>
+		<method name="attack2_state">
+			<return type="void" />
+			<description>
+				Проигрывает второй удар и при продолжении комбо переводит к третьему.
+			</description>
+		</method>
+		<method name="attack3_state">
+			<return type="void" />
+			<description>
+				Проигрывает третий удар и при продолжении комбо переводит к четвёртому.
+			</description>
+		</method>
+		<method name="attack4_state">
+			<return type="void" />
+			<description>
+				Проигрывает четвёртый удар и при продолжении комбо переводит к пятому.
+			</description>
+		</method>
+		<method name="attack5_state">
+			<return type="void" />
+			<description>
+				Проигрывает пятый удар и при продолжении комбо переводит к шестому.
+			</description>
+		</method>
+		<method name="attack6_state">
+			<return type="void" />
+			<description>
+				Проигрывает последний удар серии и возвращает игрока к движению.
+			</description>
+		</method>
+		<method name="_play_combo_attack">
+			<return type="void" />
+			<param index="0" name="step" type="int" />
+			<param index="1" name="animation" type="StringName" />
+			<param index="2" name="next_state" type="int" />
+			<description>
+				Задаёт стоимость и множитель удара для шага [param step] и запускает анимацию. При вводе в окно комбо разрешает переход к [param next_state].
+			</description>
+		</method>
+		<method name="combo1">
+			<return type="void" />
+			<description>
+				Открывает возможность продолжить комбо до завершения текущей анимации.
+			</description>
+		</method>
+		<method name="attack_freeze">
+			<return type="void" />
+			<description>
+				Временно блокирует начало новой атаки.
+			</description>
+		</method>
+		<method name="damage_state">
+			<return type="void" />
+			<description>
+				Возвращает управление после перехода в состояние получения урона.
+			</description>
+		</method>
+		<method name="death_state">
+			<return type="void" />
+			<description>
+				После анимации смерти удаляет игрока и возвращает игру в главное меню.
+			</description>
+		</method>
+		<method name="jump_state">
+			<return type="void" />
+			<description>
+				Выполняет прыжок с земли или расходует доступный второй прыжок в воздухе.
+			</description>
+		</method>
+		<method name="_on_damage_received">
+			<return type="void" />
+			<param index="0" name="enemy_damage" type="Variant" />
+			<description>
+				Применяет входящий урон. Блок делит его пополам, подкат поглощает полностью. Если здоровье исчерпано, переводит игрока в состояние смерти.
+			</description>
+		</method>
+		<method name="_on_stats_no_stamina">
+			<return type="void" />
+			<description>
+				После истощения включает режим восстановления на две секунды.
+			</description>
+		</method>
+		<method name="damage_anim">
+			<return type="void" />
+			<description>
+				Воспроизводит звук и вспышку попадания, плавно сбрасывает скорость.
+			</description>
+		</method>
+		<method name="steps">
+			<return type="void" />
+			<description>
+				Запускает одноразовый выброс частиц при шаге.
+			</description>
+		</method>
+	</methods>
+	<members>
+		<member name="run_speed" type="float" setter="" getter="" default="1.0">
+		</member>
+		<member name="state" type="int" setter="" getter="" default="0">
+		</member>
+		<member name="combo" type="bool" setter="" getter="" default="false">
+		</member>
+		<member name="attack_cooldown" type="bool" setter="" getter="" default="false">
+		</member>
+		<member name="damsge_basic" type="int" setter="" getter="" default="10">
+		</member>
+		<member name="damage_multiplir" type="Variant" setter="" getter="" default="1">
+		</member>
+		<member name="recovery" type="bool" setter="" getter="" default="false">
+		</member>
+		<member name="jump_count" type="bool" setter="" getter="" default="false">
+		</member>
+		<member name="anim" type="AnimatedSprite2D" setter="" getter="" default="&lt;unknown&gt;">
+		</member>
+		<member name="animation_player" type="AnimationPlayer" setter="" getter="" default="&lt;unknown&gt;">
+		</member>
+		<member name="stats" type="&quot;scn/Player/stats.gd&quot;" setter="" getter="" default="&lt;unknown&gt;">
+		</member>
+		<member name="leafs" type="GPUParticles2D" setter="" getter="" default="&lt;unknown&gt;">
+		</member>
+		<member name="smack" type="AudioStreamPlayer" setter="" getter="" default="&lt;unknown&gt;">
+		</member>
+		<member name="hurt" type="AudioStreamPlayer" setter="" getter="" default="&lt;unknown&gt;">
+		</member>
+	</members>
+	<constants>
+		<constant name="MOVE" value="0" enum="@unnamed_enums">
+		</constant>
+		<constant name="ATTACK" value="1" enum="@unnamed_enums">
+		</constant>
+		<constant name="ATTACK2" value="2" enum="@unnamed_enums">
+		</constant>
+		<constant name="ATTACK3" value="3" enum="@unnamed_enums">
+		</constant>
+		<constant name="ATTACK4" value="4" enum="@unnamed_enums">
+		</constant>
+		<constant name="ATTACK5" value="5" enum="@unnamed_enums">
+		</constant>
+		<constant name="ATTACK6" value="6" enum="@unnamed_enums">
+		</constant>
+		<constant name="BLOCK" value="7" enum="@unnamed_enums">
+		</constant>
+		<constant name="SLIDE" value="8" enum="@unnamed_enums">
+		</constant>
+		<constant name="DAMAGE" value="9" enum="@unnamed_enums">
+		</constant>
+		<constant name="DEATH" value="10" enum="@unnamed_enums">
+		</constant>
+		<constant name="JUMP" value="11" enum="@unnamed_enums">
+		</constant>
+		<constant name="PLAYER_STATS" value="&lt;Object&gt;">
+		</constant>
+		<constant name="SPEED" value="200.0">
+		</constant>
+		<constant name="JUMP_VELOCITY" value="-400.0">
+		</constant>
+		<constant name="SPRINT_MULTIPLIER" value="1.5">
+		</constant>
+		<constant name="DOUBLE_JUMP_MULTIPLIER" value="0.9">
+		</constant>
+		<constant name="TURN_LEFT_DEGREES" value="180.0">
+		</constant>
+		<constant name="BASE_DAMAGE" value="10">
+		</constant>
+		<constant name="COMBO_DAMAGE_MULTIPLIERS" value="[1, 1.2, 1.4, 1.6, 1.8, 2]">
+		</constant>
+		<constant name="DAMAGE_FLASH_DURATION" value="0.04">
+		</constant>
+	</constants>
+</class>

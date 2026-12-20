@@ -1,0 +1,56 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<class name="&quot;scn/Mobs/mobs_health.gd&quot;" inherits="Node2D" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="https://raw.githubusercontent.com/godotengine/godot/master/doc/class.xsd">
+	<brief_description>
+		Обрабатывает попадания по врагу и обновляет его шкалу здоровья.
+	</brief_description>
+	<description>
+	</description>
+	<tutorials>
+	</tutorials>
+	<methods>
+		<method name="_ready">
+			<return type="void" />
+			<description>
+				Устанавливает начальное здоровье, скрывает шкалу и текст урона.
+			</description>
+		</method>
+		<method name="_on_hurt_box_area_entered">
+			<return type="void" />
+			<param index="0" name="_area" type="Area2D" />
+			<description>
+				После короткой задержки списывает урон игрока и показывает его число. Отправляет [signal no_health] при гибели или [signal damage_received] при выживании.
+			</description>
+		</method>
+	</methods>
+	<members>
+		<member name="max_health" type="int" setter="" getter="" default="100">
+			Стартовое и максимальное здоровье экземпляра врага.
+		</member>
+		<member name="health" type="Variant" setter="@health_setter" getter="" default="100">
+		</member>
+		<member name="health_bar" type="TextureProgressBar" setter="" getter="" default="&lt;unknown&gt;">
+		</member>
+		<member name="damage_text" type="Label" setter="" getter="" default="&lt;unknown&gt;">
+		</member>
+		<member name="animation_player" type="AnimationPlayer" setter="" getter="" default="&lt;unknown&gt;">
+		</member>
+	</members>
+	<signals>
+		<signal name="no_health">
+			<description>
+				Срабатывает после обработки удара, если у врага исчерпано здоровье.
+			</description>
+		</signal>
+		<signal name="damage_received">
+			<description>
+				Срабатывает после удара, если враг выжил.
+			</description>
+		</signal>
+	</signals>
+	<constants>
+		<constant name="DEFAULT_MAX_HEALTH" value="100">
+		</constant>
+		<constant name="HIT_DELAY" value="0.05">
+		</constant>
+	</constants>
+</class>

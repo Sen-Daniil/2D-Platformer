@@ -1,0 +1,233 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<class name="&quot;test/test_game.gd&quot;" inherits="SceneTree" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="https://raw.githubusercontent.com/godotengine/godot/master/doc/class.xsd">
+	<brief_description>
+		Из каталога с project.godot: godot --headless --fixed-fps 60 --script res://test/test_game.gd Код выхода 0 — все проверки прошли, 1 — есть ошибки.
+	</brief_description>
+	<description>
+	</description>
+	<tutorials>
+	</tutorials>
+	<methods>
+		<method name="_initialize">
+			<return type="void" />
+			<description>
+				Откладывает запуск набора до готовности дерева сцен.
+			</description>
+		</method>
+		<method name="_run">
+			<return type="void" />
+			<description>
+				Находит функции [code]test_*[/code], запускает их изолированно и выводит сводку.
+			</description>
+		</method>
+		<method name="_prepare_world">
+			<return type="void" />
+			<description>
+				Сбрасывает общие данные и создаёт временную сцену для одного теста.
+			</description>
+		</method>
+		<method name="_clean_up_world">
+			<return type="void" />
+			<description>
+				Освобождает сцены и клавиши, снимает паузу и удаляет временное сохранение.
+			</description>
+		</method>
+		<method name="check">
+			<return type="void" />
+			<param index="0" name="condition" type="bool" />
+			<param index="1" name="message" type="String" />
+			<description>
+				Учитывает проверку и печатает [param message], если [param condition] ложно.
+			</description>
+		</method>
+		<method name="scene">
+			<return type="Node" />
+			<param index="0" name="path" type="String" />
+			<description>
+				Загружает сцену из [param path], добавляет её в тестовый мир и возвращает узел.
+			</description>
+		</method>
+		<method name="add_floor">
+			<return type="void" />
+			<description>
+				Добавляет физическую платформу для тестов прыжка и подбора монеты.
+			</description>
+		</method>
+		<method name="test_health_and_regeneration">
+			<return type="void" />
+			<description>
+				Проверяет стартовое здоровье, лечение по таймеру, шкалу и границы HP.
+			</description>
+		</method>
+		<method name="test_stamina">
+			<return type="void" />
+			<description>
+				Проверяет расход, регенерацию и завершение режима восстановления после истощения.
+			</description>
+		</method>
+		<method name="test_stamina_limit">
+			<return type="void" />
+			<description>
+				Проверяет верхнюю и нижнюю границы выносливости при восстановлении и расходе.
+			</description>
+		</method>
+		<method name="test_player_damage">
+			<return type="void" />
+			<description>
+				Проверяет обычный и смертельный удар, снижение урона блоком и защиту подката.
+			</description>
+		</method>
+		<method name="test_death_returns_to_menu">
+			<return type="void" />
+			<description>
+				Проверяет удаление игрока и переход в меню после анимации смерти.
+			</description>
+		</method>
+		<method name="test_movement">
+			<return type="void" />
+			<description>
+				Проверяет скорость, разворот, расход на бег и частицы шагов.
+			</description>
+		</method>
+		<method name="test_block_and_slide">
+			<return type="void" />
+			<description>
+				Проверяет вход и выход из блока и подката, а также их стоимость.
+			</description>
+		</method>
+		<method name="test_jump_and_landing">
+			<return type="void" />
+			<description>
+				Проверяет два прыжка, запрет третьего и приземление на платформу.
+			</description>
+		</method>
+		<method name="test_exhausted_player">
+			<return type="void" />
+			<description>
+				Проверяет, что при истощении ввод не запускает удар, блок или подкат.
+			</description>
+		</method>
+		<method name="test_attack_chain">
+			<return type="void" />
+			<description>
+				Проверяет шесть ударов комбо, их множители и задержку после первого удара.
+			</description>
+		</method>
+		<method name="test_enemy_behavior">
+			<return type="void" />
+			<description>
+				Проверяет погоню, прыжок, урон и восстановление скелета и гоблина.
+			</description>
+		</method>
+		<method name="test_enemy_hits_and_loot">
+			<return type="void" />
+			<description>
+				Проверяет реакцию обоих врагов на попадание, смерть и выпадение монет.
+			</description>
+		</method>
+		<method name="_check_enemy_loot">
+			<return type="void" />
+			<param index="0" name="loot" type="Node" />
+			<param index="1" name="before" type="int" />
+			<description>
+				Проверяет, что рядом с врагом выпало от одной до трёх монет.
+			</description>
+		</method>
+		<method name="test_dead_enemy_health_bar">
+			<return type="void" />
+			<description>
+				Проверяет, что шкала здоровья скрывается при нулевом HP.
+			</description>
+		</method>
+		<method name="test_coin_pickup">
+			<return type="void" />
+			<description>
+				Проверяет подбор после приземления, удаление монеты и обновление счётчика.
+			</description>
+		</method>
+		<method name="test_background">
+			<return type="void" />
+			<description>
+				Проверяет смещение фонового слоя за полсекунды.
+			</description>
+		</method>
+		<method name="manager_fixture">
+			<return type="Node" />
+			<description>
+				Создаёт уровень и возвращает менеджер с путём к временному сохранению.
+			</description>
+		</method>
+		<method name="test_pause_buttons">
+			<return type="void" />
+			<description>
+				Проверяет постановку и снятие паузы кнопками и клавишей [kbd]Esc[/kbd].
+			</description>
+		</method>
+		<method name="test_save_and_load">
+			<return type="void" />
+			<description>
+				Проверяет сохранение и загрузку двух координат и золота через меню паузы.
+			</description>
+		</method>
+		<method name="test_missing_save">
+			<return type="void" />
+			<description>
+				Проверяет, что при отсутствии файла текущее золото и позиция сохраняются.
+			</description>
+		</method>
+		<method name="test_invalid_save">
+			<return type="void" />
+			<description>
+				Проверяет, что неверная координата отменяет обновление всего прогресса.
+			</description>
+		</method>
+		<method name="test_level_and_spawners">
+			<return type="void" />
+			<description>
+				Проверяет координаты появления врагов и сигналы обоих таймеров.
+			</description>
+		</method>
+		<method name="test_menu_navigation">
+			<return type="void" />
+			<description>
+				Проверяет переход из меню на уровень и возврат из меню паузы.
+			</description>
+		</method>
+		<method name="test_quit_button">
+			<return type="void" />
+			<description>
+				Проверяет, что кнопка «Выход» запускает звук перед закрытием игры.
+			</description>
+		</method>
+	</methods>
+	<members>
+		<member name="errors" type="&quot;test/test_game.gd&quot;.ErrorCounter" setter="" getter="" default="&lt;unknown&gt;">
+		</member>
+		<member name="checks" type="int" setter="" getter="" default="0">
+		</member>
+		<member name="failures" type="int" setter="" getter="" default="0">
+		</member>
+		<member name="world" type="Node2D" setter="" getter="">
+		</member>
+		<member name="data" type="Variant" setter="" getter="">
+		</member>
+		<member name="events" type="Variant" setter="" getter="">
+		</member>
+		<member name="save_path" type="String" setter="" getter="">
+		</member>
+	</members>
+	<constants>
+		<constant name="PLAYER" value="&quot;res://scn/Player/player.tscn&quot;">
+		</constant>
+		<constant name="LEVEL" value="&quot;res://scn/Level/level.tscn&quot;">
+		</constant>
+		<constant name="MENU" value="&quot;res://scn/Menu/menu.tscn&quot;">
+		</constant>
+		<constant name="COIN" value="&quot;res://scn/collectbles/coin.tscn&quot;">
+		</constant>
+		<constant name="SKELETON" value="&quot;res://scn/Mobs/skeleton.tscn&quot;">
+		</constant>
+		<constant name="GOBLIN" value="&quot;res://scn/Mobs/goblin.tscn&quot;">
+		</constant>
+	</constants>
+</class>

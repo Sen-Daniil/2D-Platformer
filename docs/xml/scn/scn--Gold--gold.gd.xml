@@ -1,0 +1,23 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<class name="&quot;scn/Gold/gold.gd&quot;" inherits="CanvasLayer" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="https://raw.githubusercontent.com/godotengine/godot/master/doc/class.xsd">
+	<brief_description>
+		Показывает в интерфейсе текущее количество монет из [code]Global.gold[/code].
+	</brief_description>
+	<description>
+	</description>
+	<tutorials>
+	</tutorials>
+	<methods>
+		<method name="_process">
+			<return type="void" />
+			<param index="0" name="_delta" type="float" />
+			<description>
+				Обновляет текст счётчика монет на каждом кадре.
+			</description>
+		</method>
+	</methods>
+	<members>
+		<member name="gold_text" type="Label" setter="" getter="" default="&lt;unknown&gt;">
+		</member>
+	</members>
+</class>

@@ -1,0 +1,24 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<class name="Signals" inherits="Node" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="https://raw.githubusercontent.com/godotengine/godot/master/doc/class.xsd">
+	<brief_description>
+		Глобальные сигналы, которыми обмениваются враги, игрок и система выпадения монет.
+	</brief_description>
+	<description>
+	</description>
+	<tutorials>
+	</tutorials>
+	<signals>
+		<signal name="enemy_attack">
+			<param index="0" name="enemy_damage" type="Variant" />
+			<description>
+				Передаёт игроку величину урона при попадании вражеского хитбокса.
+			</description>
+		</signal>
+		<signal name="enemy_died">
+			<param index="0" name="enemy_position" type="Variant" />
+			<description>
+				Передаёт позицию погибшего врага для создания монет.
+			</description>
+		</signal>
+	</signals>
+</class>

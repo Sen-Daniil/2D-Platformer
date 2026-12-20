@@ -1,5 +1,5 @@
 # gdlint: disable = max-public-methods
-# gdlint:ignore-file:file-length=488
+# gdlint:ignore-file:file-length=520
 # Один файл хранит все сценарии. Числа задают входы и ожидаемые результаты,
 # а вывод сообщает результаты проверки при запуске без редактора.
 # gdlint:ignore-file:magic-number,print-statement,god-class-functions
@@ -19,6 +19,7 @@ const GOBLIN = "res://scn/Mobs/goblin.tscn"
 class ErrorCounter extends Logger:
 	var count := 0
 
+	## Считает ошибки движка отдельно от обычных предупреждений.
 	func _log_error(_function: String, _file: String, _line: int, _code: String,
 			_reason: String, _notify: bool, kind: int, _traces: Array[ScriptBacktrace]) -> void:
 		if kind != Logger.ERROR_TYPE_WARNING:
@@ -33,10 +34,12 @@ var events: Variant
 var save_path: String
 
 
+## Откладывает запуск набора до готовности дерева сцен.
 func _initialize() -> void:
 	_run.call_deferred()
 
 
+## Находит функции [code]test_*[/code], запускает их изолированно и выводит сводку.
 func _run() -> void:
 	OS.add_logger(errors)
 	data = root.get_node("Global")
@@ -67,6 +70,7 @@ func _run() -> void:
 	quit(1 if tests == 0 or failed_tests + failures + errors.count > 0 else 0)
 
 
+## Сбрасывает общие данные и создаёт временную сцену для одного теста.
 func _prepare_world() -> void:
 	data.gold = 0
 	data.player_pos = Vector2.ZERO
@@ -75,6 +79,7 @@ func _prepare_world() -> void:
 	root.add_child(world)
 
 
+## Освобождает сцены и клавиши, снимает паузу и удаляет временное сохранение.
 func _clean_up_world() -> void:
 	paused = false
 	var actions := ["left", "right", "run", "block", "slide1", "slide2", "attack", "jump", "ui_cancel"]
@@ -90,6 +95,7 @@ func _clean_up_world() -> void:
 	await process_frame
 
 
+## Учитывает проверку и печатает [param message], если [param condition] ложно.
 func check(condition: bool, message: String) -> void:
 	checks += 1
 	if not condition:
@@ -97,6 +103,7 @@ func check(condition: bool, message: String) -> void:
 		print("  ОШИБКА: ", message)
 
 
+## Загружает сцену из [param path], добавляет её в тестовый мир и возвращает узел.
 func scene(path: String) -> Node:
 	var packed := load(path) as PackedScene
 	var node := packed.instantiate()
@@ -104,6 +111,7 @@ func scene(path: String) -> Node:
 	return node
 
 
+## Добавляет физическую платформу для тестов прыжка и подбора монеты.
 func add_floor() -> void:
 	var floor_body := StaticBody2D.new()
 	var shape := CollisionShape2D.new()
@@ -114,6 +122,7 @@ func add_floor() -> void:
 	world.add_child(floor_body)
 
 
+## Проверяет стартовое здоровье, лечение по таймеру, шкалу и границы HP.
 func test_health_and_regeneration() -> void:
 	var stats: Variant = scene(PLAYER).stats
 	check(stats.health == 120 and stats.health_bar.value == 120, "Стартовые 120 HP")
@@ -129,6 +138,7 @@ func test_health_and_regeneration() -> void:
 	check(stats.health == 0, "HP ограничено нулём")
 
 
+## Проверяет расход, регенерацию и завершение режима восстановления после истощения.
 func test_stamina() -> void:
 	var player: Variant = scene(PLAYER)
 	var stats: Variant = player.stats
@@ -145,6 +155,7 @@ func test_stamina() -> void:
 	check(not player.recovery, "Восстановление завершается через две секунды")
 
 
+## Проверяет верхнюю и нижнюю границы выносливости при восстановлении и расходе.
 func test_stamina_limit() -> void:
 	var stats: Variant = scene(PLAYER).stats
 	stats.stamina = 99.95
@@ -156,6 +167,7 @@ func test_stamina_limit() -> void:
 	check(stats.stamina == 0, "Расход ограничен остатком выносливости")
 
 
+## Проверяет обычный и смертельный удар, снижение урона блоком и защиту подката.
 func test_player_damage() -> void:
 	var player: Variant = scene(PLAYER)
 	events.enemy_attack.emit(20)
@@ -176,6 +188,7 @@ func test_player_damage() -> void:
 	check(player.animation_player.current_animation == "Death", "Анимация смерти")
 
 
+## Проверяет удаление игрока и переход в меню после анимации смерти.
 func test_death_returns_to_menu() -> void:
 	var player: Variant = scene(PLAYER)
 	player.set_physics_process(false)
@@ -191,6 +204,7 @@ func test_death_returns_to_menu() -> void:
 	)
 
 
+## Проверяет скорость, разворот, расход на бег и частицы шагов.
 func test_movement() -> void:
 	var player: Variant = scene(PLAYER)
 	player.move_state()
@@ -212,6 +226,7 @@ func test_movement() -> void:
 	check(player.leafs.one_shot and player.leafs.emitting, "Частицы при шаге")
 
 
+## Проверяет вход и выход из блока и подката, а также их стоимость.
 func test_block_and_slide() -> void:
 	var player: Variant = scene(PLAYER)
 	Input.action_press("block")
@@ -233,6 +248,7 @@ func test_block_and_slide() -> void:
 	check(player.state == player.MOVE, "Выход из подката")
 
 
+## Проверяет два прыжка, запрет третьего и приземление на платформу.
 func test_jump_and_landing() -> void:
 	add_floor()
 	var player: Variant = scene(PLAYER)
@@ -251,6 +267,7 @@ func test_jump_and_landing() -> void:
 	check(player.is_on_floor() and data.player_pos == player.position, "Приземление и позиция")
 
 
+## Проверяет, что при истощении ввод не запускает удар, блок или подкат.
 func test_exhausted_player() -> void:
 	var player: Variant = scene(PLAYER)
 	player.stats.stamina = 0
@@ -260,6 +277,7 @@ func test_exhausted_player() -> void:
 	check(player.state == player.MOVE, "При истощении блок, удар и подкат недоступны")
 
 
+## Проверяет шесть ударов комбо, их множители и задержку после первого удара.
 func test_attack_chain() -> void:
 	var player: Variant = scene(PLAYER)
 	player.set_physics_process(false)
@@ -286,6 +304,7 @@ func test_attack_chain() -> void:
 	check(not player.attack_cooldown, "Задержка снята")
 
 
+## Проверяет погоню, прыжок, урон и восстановление скелета и гоблина.
 func test_enemy_behavior() -> void:
 	var player: Variant = scene(PLAYER)
 	for path in [SKELETON, GOBLIN]:
@@ -313,6 +332,7 @@ func test_enemy_behavior() -> void:
 		check(mob.state == mob.CHASE, "Возврат к погоне")
 
 
+## Проверяет реакцию обоих врагов на попадание, смерть и выпадение монет.
 func test_enemy_hits_and_loot() -> void:
 	var loot: Node = load("res://scn/Level/collectbles.gd").new()
 	world.add_child(loot)
@@ -342,6 +362,7 @@ func test_enemy_hits_and_loot() -> void:
 		_check_enemy_loot(loot, before)
 
 
+## Проверяет, что рядом с врагом выпало от одной до трёх монет.
 func _check_enemy_loot(loot: Node, before: int) -> void:
 	var amount: int = loot.get_child_count() - before
 	check(amount >= 1 and amount <= 3, "Выпало от одной до трёх монет")
@@ -353,12 +374,14 @@ func _check_enemy_loot(loot: Node, before: int) -> void:
 	check(valid_loot, "Все монеты выпали рядом с врагом")
 
 
+## Проверяет, что шкала здоровья скрывается при нулевом HP.
 func test_dead_enemy_health_bar() -> void:
 	var hp: Variant = scene("res://scn/Mobs/mobs_health.tscn")
 	hp.health = 0
 	check(not hp.health_bar.visible, "При нуле HP шкала должна скрыться")
 
 
+## Проверяет подбор после приземления, удаление монеты и обновление счётчика.
 func test_coin_pickup() -> void:
 	add_floor()
 	var coin: Variant = scene(COIN)
@@ -375,6 +398,7 @@ func test_coin_pickup() -> void:
 	check(player.get_node("Gold/GoldText").text == "8", "Обновление счётчика золота")
 
 
+## Проверяет смещение фонового слоя за полсекунды.
 func test_background() -> void:
 	var bg: ParallaxBackground = scene("res://scn/BG/bg.tscn")
 	var start: float = bg.scroll_offset.x
@@ -382,6 +406,7 @@ func test_background() -> void:
 	check(is_equal_approx(bg.scroll_offset.x, start - 50), "Смещение фона за полсекунды")
 
 
+## Создаёт уровень и возвращает менеджер с путём к временному сохранению.
 func manager_fixture() -> Node:
 	var level: Variant = scene(LEVEL)
 	var manager: Variant = level.get_node("Maneger")
@@ -389,6 +414,7 @@ func manager_fixture() -> Node:
 	return manager
 
 
+## Проверяет постановку и снятие паузы кнопками и клавишей [kbd]Esc[/kbd].
 func test_pause_buttons() -> void:
 	var manager: Variant = manager_fixture()
 	manager.get_node("../CanvasLayer/MenuButton").pressed.emit()
@@ -402,6 +428,7 @@ func test_pause_buttons() -> void:
 	check(paused and manager.game_paused, "Пауза по Esc")
 
 
+## Проверяет сохранение и загрузку двух координат и золота через меню паузы.
 func test_save_and_load() -> void:
 	var manager: Variant = manager_fixture()
 	var buttons: Node = manager.pause_menu.get_node("Panel/VBoxContainer")
@@ -418,6 +445,7 @@ func test_save_and_load() -> void:
 	check(manager.player.position == Vector2(-100.5, 200.25), "Восстановление координат")
 
 
+## Проверяет, что при отсутствии файла текущее золото и позиция сохраняются.
 func test_missing_save() -> void:
 	var manager: Variant = manager_fixture()
 	data.gold = 15
@@ -426,6 +454,7 @@ func test_missing_save() -> void:
 	check(data.gold == 15 and manager.player.position == start, "Нет файла — прогресс сохранён")
 
 
+## Проверяет, что неверная координата отменяет обновление всего прогресса.
 func test_invalid_save() -> void:
 	var manager: Variant = manager_fixture()
 	var file := FileAccess.open(save_path, FileAccess.WRITE)
@@ -442,6 +471,7 @@ func test_invalid_save() -> void:
 	)
 
 
+## Проверяет координаты появления врагов и сигналы обоих таймеров.
 func test_level_and_spawners() -> void:
 	var level: Variant = scene(LEVEL)
 	var mobs: Node = level.get_node("Mobs")
@@ -463,6 +493,7 @@ func test_level_and_spawners() -> void:
 				in [SKELETON, GOBLIN], "Таймер появления врага " + timer)
 
 
+## Проверяет переход из меню на уровень и возврат из меню паузы.
 func test_menu_navigation() -> void:
 	var menu: Variant = scene(MENU)
 	menu.get_node("Play").pressed.emit()
@@ -481,6 +512,7 @@ func test_menu_navigation() -> void:
 			"Выход с уровня возвращает в меню и снимает паузу")
 
 
+## Проверяет, что кнопка «Выход» запускает звук перед закрытием игры.
 func test_quit_button() -> void:
 	var menu: Variant = scene(MENU)
 	menu.get_node("Quit").pressed.emit()

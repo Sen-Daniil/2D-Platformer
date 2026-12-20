@@ -1,0 +1,21 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<class name="Global" inherits="Node" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="https://raw.githubusercontent.com/godotengine/godot/master/doc/class.xsd">
+	<brief_description>
+		Глобальные данные игрока, общие для сцен, интерфейса и сохранения.
+	</brief_description>
+	<description>
+	</description>
+	<tutorials>
+	</tutorials>
+	<members>
+		<member name="player_pos" type="Variant" setter="" getter="">
+			Последняя позиция игрока, которую враги используют при преследовании.
+		</member>
+		<member name="player_damage" type="Variant" setter="" getter="">
+			Текущий урон игрока с учётом множителя удара в комбо.
+		</member>
+		<member name="gold" type="int" setter="" getter="" default="0">
+			Число собранных монет. Отображается в интерфейсе и записывается в сохранение.
+		</member>
+	</members>
+</class>

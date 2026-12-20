@@ -1,0 +1,40 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<class name="&quot;scn/Level/collectbles.gd&quot;" inherits="Node2D" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="https://raw.githubusercontent.com/godotengine/godot/master/doc/class.xsd">
+	<brief_description>
+		Создаёт монеты в месте гибели врага, полученном от сигнала [code]Signals.enemy_died[/code].
+	</brief_description>
+	<description>
+	</description>
+	<tutorials>
+	</tutorials>
+	<methods>
+		<method name="_ready">
+			<return type="void" />
+			<description>
+				Подключает обработчик выпадения монет к сигналу смерти врага.
+			</description>
+		</method>
+		<method name="_on_enemy_died">
+			<return type="void" />
+			<param index="0" name="enemy_position" type="Vector2" />
+			<description>
+				Создаёт от одной до трёх монет в точке [param enemy_position] с паузой между ними.
+			</description>
+		</method>
+		<method name="coin_spawn">
+			<return type="void" />
+			<param index="0" name="pos" type="Vector2" />
+			<description>
+				Создаёт монету в точке [param pos] и добавляет её в сцену отложенным вызовом.
+			</description>
+		</method>
+	</methods>
+	<constants>
+		<constant name="MAX_COINS_PER_ENEMY" value="3">
+		</constant>
+		<constant name="COIN_SPAWN_INTERVAL" value="0.05">
+		</constant>
+		<constant name="COIN_SCENE" value="&lt;Object&gt;">
+		</constant>
+	</constants>
+</class>

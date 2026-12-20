@@ -1,0 +1,137 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<class name="Enemy" inherits="CharacterBody2D" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="https://raw.githubusercontent.com/godotengine/godot/master/doc/class.xsd">
+	<brief_description>
+		Общая логика скелета и гоблина.
+	</brief_description>
+	<description>
+		Враг преследует последнюю позицию игрока, атакует и сообщает о своей смерти.
+	</description>
+	<tutorials>
+	</tutorials>
+	<methods>
+		<method name="_ready">
+			<return type="void" />
+			<description>
+				Включает преследование при появлении врага на уровне.
+			</description>
+		</method>
+		<method name="_physics_process">
+			<return type="void" />
+			<param index="0" name="delta" type="float" />
+			<description>
+				Применяет гравитацию и перемещает врага на шаге физики. После перемещения считывает последнюю позицию игрока из [code]Global[/code].
+			</description>
+		</method>
+		<method name="_on_attack_range_body_entered">
+			<return type="void" />
+			<param index="0" name="_body" type="Node2D" />
+			<description>
+				Переводит врага в состояние атаки, когда тело входит в её радиус.
+			</description>
+		</method>
+		<method name="idle_state">
+			<return type="void" />
+			<description>
+				Останавливает врага, включает анимацию покоя и сразу возвращает его к погоне.
+			</description>
+		</method>
+		<method name="attack_state">
+			<return type="void" />
+			<description>
+				Останавливает врага на время атаки и переводит его в восстановление после анимации.
+			</description>
+		</method>
+		<method name="chase_state">
+			<return type="void" />
+			<description>
+				Поворачивает врага в сторону игрока и задаёт горизонтальную скорость преследования.
+			</description>
+		</method>
+		<method name="damage_state">
+			<return type="void" />
+			<description>
+				Останавливает врага при попадании и ждёт окончания анимации получения урона.
+			</description>
+		</method>
+		<method name="death_state">
+			<return type="void" />
+			<description>
+				Сообщает о смерти врага до анимации, затем удаляет узел из сцены.
+			</description>
+		</method>
+		<method name="recover_state">
+			<return type="void" />
+			<description>
+				Проигрывает восстановление после атаки, затем возвращает врага к преследованию.
+			</description>
+		</method>
+		<method name="_on_hit_box_area_entered">
+			<return type="void" />
+			<param index="0" name="_area" type="Area2D" />
+			<description>
+				Отправляет величину урона через глобальный сигнал при контакте хитбокса.
+			</description>
+		</method>
+		<method name="_on_run_timeout">
+			<return type="void" />
+			<description>
+				Обновляет скорость врага, приближая её к случайному значению в заданном диапазоне.
+			</description>
+		</method>
+		<method name="_on_mobs_health_damage_received">
+			<return type="void" />
+			<description>
+				Точка расширения для реакции вида врага на несмертельный удар.
+			</description>
+		</method>
+		<method name="_on_mobs_health_no_health">
+			<return type="void" />
+			<description>
+				Точка расширения для реакции вида врага на исчерпание здоровья.
+			</description>
+		</method>
+	</methods>
+	<members>
+		<member name="player" type="Variant" setter="" getter="" default="Vector2(0, 0)">
+		</member>
+		<member name="direction" type="Vector2" setter="" getter="" default="Vector2(0, 0)">
+		</member>
+		<member name="damage" type="int" setter="" getter="" default="20">
+		</member>
+		<member name="move_speed" type="float" setter="" getter="" default="150.0">
+		</member>
+		<member name="state" type="int" setter="@state_setter" getter="" default="0">
+			Состояние врага. Присваивание запускает действие, связанное с новым состоянием.
+		</member>
+		<member name="animation_player" type="AnimationPlayer" setter="" getter="" default="&lt;unknown&gt;">
+		</member>
+		<member name="sprite" type="AnimatedSprite2D" setter="" getter="" default="&lt;unknown&gt;">
+		</member>
+	</members>
+	<constants>
+		<constant name="IDLE" value="0" enum="@unnamed_enums">
+		</constant>
+		<constant name="ATTACK" value="1" enum="@unnamed_enums">
+		</constant>
+		<constant name="CHASE" value="2" enum="@unnamed_enums">
+		</constant>
+		<constant name="DAMAGE" value="3" enum="@unnamed_enums">
+		</constant>
+		<constant name="DEATH" value="4" enum="@unnamed_enums">
+		</constant>
+		<constant name="RECOVER" value="5" enum="@unnamed_enums">
+		</constant>
+		<constant name="BASE_DAMAGE" value="20">
+		</constant>
+		<constant name="DEFAULT_MOVE_SPEED" value="150.0">
+		</constant>
+		<constant name="MIN_MOVE_SPEED" value="120">
+		</constant>
+		<constant name="MAX_MOVE_SPEED" value="170">
+		</constant>
+		<constant name="MOVE_SPEED_STEP" value="100">
+		</constant>
+		<constant name="TURN_LEFT_DEGREES" value="180.0">
+		</constant>
+	</constants>
+</class>
