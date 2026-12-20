@@ -15,6 +15,6 @@ func _on_mobs_health_damage_received() -> void:
 	state = DAMAGE
 
 
-func _on_area_2d_body_entered(body: Node2D) -> void:
+func _on_area_2d_body_entered(_body: Node2D) -> void:
 	velocity.y = JUMP_VELOCITY
 	
