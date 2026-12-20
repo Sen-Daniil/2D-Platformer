@@ -1,3 +1,8 @@
+# gdlint: disable = max-public-methods
+# gdlint:ignore-file:file-length=488
+# Один файл хранит все сценарии. Числа задают входы и ожидаемые результаты,
+# а вывод сообщает результаты проверки при запуске без редактора.
+# gdlint:ignore-file:magic-number,print-statement,god-class-functions
 extends SceneTree
 ## Из каталога с project.godot:
 ## godot --headless --fixed-fps 60 --script res://test/test_game.gd
@@ -23,8 +28,8 @@ var errors := ErrorCounter.new()
 var checks := 0
 var failures := 0
 var world: Node2D
-var data
-var events
+var data: Variant
+var events: Variant
 var save_path: String
 
 
@@ -46,36 +51,43 @@ func _run() -> void:
 		tests += 1
 		var previous := failures + errors.count
 		var before := checks
-		data.gold = 0
-		data.player_pos = Vector2.ZERO
-		data.player_damage = 10
-		world = Node2D.new()
-		root.add_child(world)
+		_prepare_world()
 		await call(title)
-		paused = false
-		for action in ["left", "right", "run", "block", "slide1", "slide2", "attack", "jump", "ui_cancel"]:
-			if Input.is_action_pressed(action):
-				Input.action_release(action)
-		if is_instance_valid(current_scene):
-			unload_current_scene()
-		world.free()
-		if FileAccess.file_exists(save_path):
-			check(DirAccess.remove_absolute(save_path) == OK, "Удаление тестового сохранения")
-		await process_frame
-		await process_frame
-		if checks == before or failures + errors.count > previous:
-			failed_tests += 1
-			print("FAIL ", title)
-		else:
-			print("PASS ", title)
+		await _clean_up_world()
+		var failed := checks == before or failures + errors.count > previous
+		failed_tests += int(failed)
+		print("FAIL " if failed else "PASS ", title)
 	# Даём аудиопотоку освободить проигрыватели после ускоренного прогона.
-	for frame in 10:
+	for _audio_frame in 10:
 		OS.delay_msec(15)
 		await process_frame
 	print("Сценариев: %d, провалено: %d, проверок: %d, ошибок движка: %d" %
 			[tests, failed_tests, checks, errors.count])
 	OS.remove_logger(errors)
 	quit(1 if tests == 0 or failed_tests + failures + errors.count > 0 else 0)
+
+
+func _prepare_world() -> void:
+	data.gold = 0
+	data.player_pos = Vector2.ZERO
+	data.player_damage = 10
+	world = Node2D.new()
+	root.add_child(world)
+
+
+func _clean_up_world() -> void:
+	paused = false
+	var actions := ["left", "right", "run", "block", "slide1", "slide2", "attack", "jump", "ui_cancel"]
+	for action in actions:
+		if Input.is_action_pressed(action):
+			Input.action_release(action)
+	if is_instance_valid(current_scene):
+		unload_current_scene()
+	world.free()
+	if FileAccess.file_exists(save_path):
+		check(DirAccess.remove_absolute(save_path) == OK, "Удаление тестового сохранения")
+	await process_frame
+	await process_frame
 
 
 func check(condition: bool, message: String) -> void:
@@ -85,8 +97,9 @@ func check(condition: bool, message: String) -> void:
 		print("  ОШИБКА: ", message)
 
 
-func scene(path: String):
-	var node = load(path).instantiate()
+func scene(path: String) -> Node:
+	var packed := load(path) as PackedScene
+	var node := packed.instantiate()
 	world.add_child(node)
 	return node
 
@@ -102,7 +115,7 @@ func add_floor() -> void:
 
 
 func test_health_and_regeneration() -> void:
-	var stats = scene(PLAYER).stats
+	var stats: Variant = scene(PLAYER).stats
 	check(stats.health == 120 and stats.health_bar.value == 120, "Стартовые 120 HP")
 	stats.health = 80
 	check(stats.helth_text.text == "-40", "Показ потери здоровья")
@@ -117,8 +130,8 @@ func test_health_and_regeneration() -> void:
 
 
 func test_stamina() -> void:
-	var player = scene(PLAYER)
-	var stats = player.stats
+	var player: Variant = scene(PLAYER)
+	var stats: Variant = player.stats
 	stats.stamina_cost = stats.attack_cost
 	stats.stamiba_consumtion()
 	check(stats.stamina == 40, "Атака расходует 10")
@@ -133,7 +146,7 @@ func test_stamina() -> void:
 
 
 func test_stamina_limit() -> void:
-	var stats = scene(PLAYER).stats
+	var stats: Variant = scene(PLAYER).stats
 	stats.stamina = 99.95
 	stats._process(1.0 / 60)
 	check(stats.stamina <= 100, "Выносливость выше 100: %s" % stats.stamina)
@@ -144,7 +157,7 @@ func test_stamina_limit() -> void:
 
 
 func test_player_damage() -> void:
-	var player = scene(PLAYER)
+	var player: Variant = scene(PLAYER)
 	events.enemy_attack.emit(20)
 	check(player.stats.health == 100 and player.state == player.DAMAGE, "Обычный удар")
 	check(player.modulate == Color.RED, "Вспышка при попадании")
@@ -160,25 +173,28 @@ func test_player_damage() -> void:
 	events.enemy_attack.emit(200)
 	check(player.stats.health == 0 and player.state == player.DEATH, "Смертельный удар")
 	player.death_state()
-	check(player.animPlayer.current_animation == "Death", "Анимация смерти")
+	check(player.animation_player.current_animation == "Death", "Анимация смерти")
 
 
 func test_death_returns_to_menu() -> void:
-	var player = scene(PLAYER)
+	var player: Variant = scene(PLAYER)
 	player.set_physics_process(false)
 	events.enemy_attack.emit(120)
 	player._physics_process(0.0)
-	player.animPlayer.animation_finished.emit("Death")
+	player.animation_player.animation_finished.emit("Death")
 	await process_frame
 	await process_frame
 	check(not is_instance_valid(player), "После смерти игрок удаляется")
-	check(current_scene != null and current_scene.scene_file_path == MENU, "После смерти открывается меню")
+	check(
+		current_scene != null and current_scene.scene_file_path == MENU,
+		"После смерти открывается меню"
+	)
 
 
 func test_movement() -> void:
-	var player = scene(PLAYER)
+	var player: Variant = scene(PLAYER)
 	player.move_state()
-	check(player.velocity.x == 0 and player.animPlayer.current_animation == "Idle", "Покой")
+	check(player.velocity.x == 0 and player.animation_player.current_animation == "Idle", "Покой")
 	Input.action_press("left")
 	player.move_state()
 	check(player.velocity.x == -200 and player.anim.flip_h, "Шаг влево")
@@ -197,7 +213,7 @@ func test_movement() -> void:
 
 
 func test_block_and_slide() -> void:
-	var player = scene(PLAYER)
+	var player: Variant = scene(PLAYER)
 	Input.action_press("block")
 	player.move_state()
 	check(player.state == player.BLOCK, "Вход в блок")
@@ -212,14 +228,14 @@ func test_block_and_slide() -> void:
 	player.move_state()
 	check(player.state == player.SLIDE and player.stats.stamina_cost == 20, "Вход в подкат")
 	player.slide_state()
-	check(player.animPlayer.current_animation == "Slide", "Анимация подката")
-	player.animPlayer.animation_finished.emit("Slide")
+	check(player.animation_player.current_animation == "Slide", "Анимация подката")
+	player.animation_player.animation_finished.emit("Slide")
 	check(player.state == player.MOVE, "Выход из подката")
 
 
 func test_jump_and_landing() -> void:
 	add_floor()
-	var player = scene(PLAYER)
+	var player: Variant = scene(PLAYER)
 	await create_timer(1.0).timeout
 	check(player.is_on_floor(), "Игрок приземляется на платформу")
 	player.jump_state()
@@ -236,7 +252,7 @@ func test_jump_and_landing() -> void:
 
 
 func test_exhausted_player() -> void:
-	var player = scene(PLAYER)
+	var player: Variant = scene(PLAYER)
 	player.stats.stamina = 0
 	for action in ["attack", "block", "right", "slide1", "slide2"]:
 		Input.action_press(action)
@@ -245,7 +261,7 @@ func test_exhausted_player() -> void:
 
 
 func test_attack_chain() -> void:
-	var player = scene(PLAYER)
+	var player: Variant = scene(PLAYER)
 	player.set_physics_process(false)
 	Input.action_press("attack")
 	player.attack_cooldown = true
@@ -259,11 +275,11 @@ func test_attack_chain() -> void:
 		player.state = player.ATTACK + i
 		player.combo1()
 		player._physics_process(0.0)
-		check(player.animPlayer.current_animation == names[i], names[i])
+		check(player.animation_player.current_animation == names[i], names[i])
 		check(is_equal_approx(player.damage_multiplir, 1.0 + i * 0.2), "Множитель " + names[i])
 		if i < 5:
 			check(player.state == player.ATTACK + i + 1, "Продолжение серии " + names[i])
-		player.animPlayer.animation_finished.emit(names[i])
+		player.animation_player.animation_finished.emit(names[i])
 		check(player.state == player.MOVE and not player.combo, "Завершение " + names[i])
 	check(player.attack_cooldown, "Задержка после удара")
 	await create_timer(0.6).timeout
@@ -271,9 +287,9 @@ func test_attack_chain() -> void:
 
 
 func test_enemy_behavior() -> void:
-	var player = scene(PLAYER)
+	var player: Variant = scene(PLAYER)
 	for path in [SKELETON, GOBLIN]:
-		var mob = scene(path)
+		var mob: Variant = scene(path)
 		check(mob.state == mob.CHASE, "Начало преследования " + path)
 		mob.player = Vector2(-100, 0)
 		mob._physics_process(0.0)
@@ -287,62 +303,66 @@ func test_enemy_behavior() -> void:
 		check(mob.velocity.y == -400, "Прыжок врага")
 		mob.get_node("AttackDirection/AttackRange").body_entered.emit(player)
 		check(mob.state == mob.ATTACK and mob.velocity.x == 0, "Остановка для атаки")
-		var hp = player.stats.health
+		var hp: Variant = player.stats.health
 		mob.get_node("AttackDirection/DamageBox/HitBox").area_entered.emit(
 				player.get_node("AttackDirection/DamageBox/HurtBox"))
 		check(player.stats.health == hp - mob.damage, "Урон от хитбокса")
-		mob.animPlayer.animation_finished.emit("Attack")
+		mob.animation_player.animation_finished.emit("Attack")
 		check(mob.state == mob.RECOVER, "Отдых после атаки")
-		mob.animPlayer.animation_finished.emit("Recover")
+		mob.animation_player.animation_finished.emit("Recover")
 		check(mob.state == mob.CHASE, "Возврат к погоне")
 
 
 func test_enemy_hits_and_loot() -> void:
-	var loot = load("res://scn/Level/collectbles.gd").new()
+	var loot: Node = load("res://scn/Level/collectbles.gd").new()
 	world.add_child(loot)
 	for path in [SKELETON, GOBLIN]:
-		var mob = scene(path)
+		var mob: Variant = scene(path)
 		mob.set_physics_process(false)
 		mob.position = Vector2(500, 100)
-		var hp = mob.get_node("MobsHealth")
-		var start_hp = 50 if path == SKELETON else 10
+		var hp: Variant = mob.get_node("MobsHealth")
+		var start_hp: int = 50 if path == SKELETON else 10
 		check(hp.health == start_hp and not hp.health_bar.visible, "Начальное HP " + path)
-		var hurt_box = mob.get_node("AttackDirection/DamageBox/HurtBox")
+		var hurt_box: Area2D = mob.get_node("AttackDirection/DamageBox/HurtBox")
 		data.player_damage = 5
 		hurt_box.area_entered.emit(null)
 		await create_timer(0.1).timeout
 		check(hp.health == start_hp - 5 and hp.damage_text.text == "5", "Урон " + path)
 		check(mob.state == mob.DAMAGE and hp.health_bar.visible, "Реакция на удар")
-		mob.animPlayer.animation_finished.emit("Damage")
+		mob.animation_player.animation_finished.emit("Damage")
 		check(mob.state == mob.CHASE, "Возврат после урона")
-		var before = loot.get_child_count()
+		var before: int = loot.get_child_count()
 		data.player_damage = start_hp
 		hurt_box.area_entered.emit(null)
 		await create_timer(0.1).timeout
 		check(mob.state == mob.DEATH, "Смерть " + path)
-		mob.animPlayer.animation_finished.emit("Death")
+		mob.animation_player.animation_finished.emit("Death")
 		await create_timer(0.2).timeout
 		check(not is_instance_valid(mob), "Удаление врага")
-		var amount = loot.get_child_count() - before
-		check(amount >= 1 and amount <= 3, "Выпало от одной до трёх монет")
-		var valid_loot := true
-		for index in range(before, loot.get_child_count()):
-			var coin = loot.get_child(index)
-			if coin.scene_file_path != COIN or abs(coin.position.x - 500) >= 30:
-				valid_loot = false
-		check(valid_loot, "Все монеты выпали рядом с врагом")
+		_check_enemy_loot(loot, before)
+
+
+func _check_enemy_loot(loot: Node, before: int) -> void:
+	var amount: int = loot.get_child_count() - before
+	check(amount >= 1 and amount <= 3, "Выпало от одной до трёх монет")
+	var valid_loot := true
+	for index in range(before, loot.get_child_count()):
+		var coin: Variant = loot.get_child(index)
+		if coin.scene_file_path != COIN or abs(coin.position.x - 500) >= 30:
+			valid_loot = false
+	check(valid_loot, "Все монеты выпали рядом с врагом")
 
 
 func test_dead_enemy_health_bar() -> void:
-	var hp = scene("res://scn/Mobs/mobs_health.tscn")
+	var hp: Variant = scene("res://scn/Mobs/mobs_health.tscn")
 	hp.health = 0
 	check(not hp.health_bar.visible, "При нуле HP шкала должна скрыться")
 
 
 func test_coin_pickup() -> void:
 	add_floor()
-	var coin = scene(COIN)
-	var player = scene(PLAYER)
+	var coin: Variant = scene(COIN)
+	var player: Variant = scene(PLAYER)
 	player.position.x = 400
 	data.gold = 7
 	coin.get_node("Detector").body_entered.emit(player)
@@ -356,21 +376,21 @@ func test_coin_pickup() -> void:
 
 
 func test_background() -> void:
-	var bg = scene("res://scn/BG/bg.tscn")
-	var start = bg.scroll_offset.x
+	var bg: ParallaxBackground = scene("res://scn/BG/bg.tscn")
+	var start: float = bg.scroll_offset.x
 	bg._process(0.5)
 	check(is_equal_approx(bg.scroll_offset.x, start - 50), "Смещение фона за полсекунды")
 
 
-func manager_fixture():
-	var level = scene(LEVEL)
-	var manager = level.get_node("Maneger")
+func manager_fixture() -> Node:
+	var level: Variant = scene(LEVEL)
+	var manager: Variant = level.get_node("Maneger")
 	manager.save_path = save_path
 	return manager
 
 
 func test_pause_buttons() -> void:
-	var manager = manager_fixture()
+	var manager: Variant = manager_fixture()
 	manager.get_node("../CanvasLayer/MenuButton").pressed.emit()
 	manager._process(0.0)
 	check(paused and manager.pause_menu.visible, "Кнопка меню ставит игру на паузу")
@@ -383,8 +403,8 @@ func test_pause_buttons() -> void:
 
 
 func test_save_and_load() -> void:
-	var manager = manager_fixture()
-	var buttons = manager.pause_menu.get_node("Panel/VBoxContainer")
+	var manager: Variant = manager_fixture()
+	var buttons: Node = manager.pause_menu.get_node("Panel/VBoxContainer")
 	data.gold = 12
 	manager.player.position = Vector2(-100.5, 200.25)
 	manager.game_paused = true
@@ -399,49 +419,52 @@ func test_save_and_load() -> void:
 
 
 func test_missing_save() -> void:
-	var manager = manager_fixture()
+	var manager: Variant = manager_fixture()
 	data.gold = 15
-	var start = manager.player.position
+	var start: Vector2 = manager.player.position
 	manager.load_game()
 	check(data.gold == 15 and manager.player.position == start, "Нет файла — прогресс сохранён")
 
 
 func test_invalid_save() -> void:
-	var manager = manager_fixture()
+	var manager: Variant = manager_fixture()
 	var file := FileAccess.open(save_path, FileAccess.WRITE)
 	file.store_var(99)
 	file.store_var("invalid")
 	file.store_var(50)
 	file.close()
-	var start = manager.player.position
+	var start: Vector2 = manager.player.position
 	data.gold = 12
 	manager.load_game()
-	check(data.gold == 12 and manager.player.position == start, "Ошибочная координата отменяет всю загрузку")
+	check(
+		data.gold == 12 and manager.player.position == start,
+		"Ошибочная координата отменяет всю загрузку"
+	)
 
 
 func test_level_and_spawners() -> void:
-	var level = scene(LEVEL)
-	var mobs = level.get_node("Mobs")
+	var level: Variant = scene(LEVEL)
+	var mobs: Node = level.get_node("Mobs")
 	check(level.player == level.get_node("Player/Player"), "Игрок найден на уровне")
 	level.skeloton_spawn()
 	level.skeloton_spawn2()
 	level.goblin_spawn()
 	for i in [3, 2]:
-		var skeleton = mobs.get_child(-i)
+		var skeleton: Node2D = mobs.get_child(-i)
 		check(skeleton.scene_file_path == SKELETON and skeleton.position.y == 250
 				and skeleton.position.x >= -250 and skeleton.position.x <= -200, "Точка скелета")
-	var goblin = mobs.get_child(-1)
+	var goblin: Node2D = mobs.get_child(-1)
 	check(goblin.scene_file_path == GOBLIN and goblin.position.y == 140
 			and goblin.position.x >= 2900 and goblin.position.x <= 2910, "Точка гоблина")
 	for timer in ["Spawner", "Spawner2"]:
-		var before = mobs.get_child_count()
+		var before: int = mobs.get_child_count()
 		mobs.get_node(timer).timeout.emit()
 		check(mobs.get_child_count() == before + 1 and mobs.get_child(-1).scene_file_path
 				in [SKELETON, GOBLIN], "Таймер появления врага " + timer)
 
 
 func test_menu_navigation() -> void:
-	var menu = scene(MENU)
+	var menu: Variant = scene(MENU)
 	menu.get_node("Play").pressed.emit()
 	check(menu.buttons.playing, "Play запускает звук")
 	menu.buttons.finished.emit()
@@ -459,6 +482,6 @@ func test_menu_navigation() -> void:
 
 
 func test_quit_button() -> void:
-	var menu = scene(MENU)
+	var menu: Variant = scene(MENU)
 	menu.get_node("Quit").pressed.emit()
 	check(menu.buttons.playing, "Quit запускает звук перед выходом")

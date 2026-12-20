@@ -2,53 +2,61 @@ extends CanvasLayer
 
 signal no_stamina ()
 
-@onready var health_bar = $HelthBar
-@onready var stamina_bar = $Stamina
-@onready var helth_text = $"../HelthText"
-@onready var health_anim = $"../HealthAnim"
-
-var max_health = 120
-var stamina_cost = 1
-var attack_cost = 10
-var block_cost = 0.5
-var slide_cost = 20
-var run_cost = 0.4
-var jump_cost = 0.5
-var old_health = max_health
+const DEFAULT_MAX_HEALTH = 120
+const DEFAULT_ATTACK_COST = 10
+const DEFAULT_BLOCK_COST = 0.5
+const DEFAULT_SLIDE_COST = 20
+const DEFAULT_RUN_COST = 0.4
+const INITIAL_STAMINA = 50.0
+const MAX_STAMINA = 100.0
+const STAMINA_REGEN_PER_SECOND = 10.0
 
 
-var stamina = 50:
+var max_health := DEFAULT_MAX_HEALTH
+var stamina_cost := 1
+var attack_cost := DEFAULT_ATTACK_COST
+var block_cost := DEFAULT_BLOCK_COST
+var slide_cost := DEFAULT_SLIDE_COST
+var run_cost := DEFAULT_RUN_COST
+var old_health: Variant = max_health
+
+
+var stamina: float = INITIAL_STAMINA:
 	set(value):
-		stamina = clampf(value, 0.0, 100.0)
+		stamina = clampf(value, 0.0, MAX_STAMINA)
 		if stamina < 1:
 			emit_signal("no_stamina")
-var health:
+var health: Variant:
 	set(value):
 		health = clamp(value, 0, max_health)
 		health_bar.value = health
-		var difference = health - old_health
+		var difference: Variant = health - old_health
 		helth_text.text = str(difference)
 		old_health = health
 		if difference < 0:
 			health_anim.play("damage_received")
 		elif difference > 0:
 			health_anim.play("Health_riceived")
-		
 
-func _ready():
+@onready var health_bar: TextureProgressBar = $HelthBar
+@onready var stamina_bar: TextureProgressBar = $Stamina
+@onready var helth_text: Label = $"../HelthText"
+@onready var health_anim: AnimationPlayer = $"../HealthAnim"
+
+
+func _ready() -> void:
 	helth_text.modulate.a = 0
 	health = max_health
 	health_bar.max_value = health
 	health_bar.value = health
-		
+
 func _process(delta: float) -> void:
 	stamina_bar.value = stamina
-	if stamina < 100:
-		stamina += 10 * delta
-		
-func stamiba_consumtion():
+	if stamina < MAX_STAMINA:
+		stamina += STAMINA_REGEN_PER_SECOND * delta
+
+func stamiba_consumtion() -> void:
 	stamina -= stamina_cost
-		
 
 
 func _on_health_regen_timeout() -> void:

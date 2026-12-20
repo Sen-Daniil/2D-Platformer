@@ -1,9 +1,6 @@
 extends Node2D
 
-@onready var buttons = $Buttons
-
-var SAVE_PATH = "user://savegame.save"
-
+@onready var buttons: AudioStreamPlayer = $Buttons
 
 
 func _on_button_2_pressed() -> void:
