@@ -1,3 +1,5 @@
+# Player input, animation callbacks and state dispatch share the player scene.
+# gdlint:ignore-file:file-length=271
 extends CharacterBody2D
 
 enum {
@@ -15,46 +17,60 @@ enum {
 	JUMP
 }
 
+const PLAYER_STATS = preload("res://scn/Player/stats.gd")
 const SPEED = 200.0
 const JUMP_VELOCITY = -400.0
-var run_speed = 1
+const SPRINT_MULTIPLIER = 1.5
+const DOUBLE_JUMP_MULTIPLIER = 0.9
+const TURN_LEFT_DEGREES = 180.0
+const BASE_DAMAGE = 10
+const COMBO_DAMAGE_MULTIPLIERS = [1, 1.2, 1.4, 1.6, 1.8, 2]
+const DAMAGE_FLASH_DURATION = 0.04
 
-@onready var anim = $AnimatedSprite2D
-@onready var animPlayer = $AnimationPlayer
-@onready var stats = $Stats
+var run_speed := 1.0
+
+var state: int = MOVE
+var combo := false
+var attack_cooldown := false
+var damsge_basic := BASE_DAMAGE
+var damage_multiplir: Variant = 1
+var recovery := false
+var jump_count := false
+
+@onready var anim: AnimatedSprite2D = $AnimatedSprite2D
+@onready var animation_player: AnimationPlayer = $AnimationPlayer
+@onready var stats: PLAYER_STATS = $Stats
 @onready var leafs: GPUParticles2D = $Leafs
-@onready var smack = $Sound/Smack
+@onready var smack: AudioStreamPlayer = $Sound/Smack
 @onready var hurt: AudioStreamPlayer = $Sound/Hurt
 
-
-
-var state = MOVE
-var combo = false
-var attack_cooldown = false
-var damsge_basic = 10
-var damage_multiplir = 1
-var damage_current
-var recovery = false
-var jump_count = false
-
-func _ready():
+func _ready() -> void:
 	Signals.connect("enemy_attack", Callable (self, "_on_damage_received"))
 
 
 func _physics_process(delta: float) -> void:
-	
+
 	if not is_on_floor():
 		velocity += get_gravity() * delta
-		
+
 	if velocity.y > 0:
-		animPlayer.play("Fall")
-		
-	#if Input.is_action_just_pressed("jump") and is_on_floor():
-		#state = JUMP
-	
+		animation_player.play("Fall")
+
+
 	Global.player_damage = damsge_basic * damage_multiplir
-		
-	match state: 
+
+	_update_state()
+
+	if Input.is_action_just_pressed("jump") and not Input.is_action_pressed("slide1"):
+		state = JUMP
+
+	move_and_slide()
+
+	Global.player_pos = self.position
+
+
+func _update_state() -> void:
+	match state:
 		MOVE:
 			move_state()
 		ATTACK:
@@ -79,168 +95,151 @@ func _physics_process(delta: float) -> void:
 			death_state()
 		JUMP:
 			jump_state()
-		
-	if Input.is_action_just_pressed("jump") and not(Input.is_action_pressed("slide1")):
-		state = JUMP
-		
-	move_and_slide()
-	
-	Global.player_pos = self.position
 
-func move_state():
+
+func move_state() -> void:
 	var direction := Input.get_axis("left", "right")
-	if direction:
+	_move_horizontally(direction)
+	_update_run_speed()
+	_update_ground_actions()
+
+
+func _move_horizontally(direction: float) -> void:
+	if direction != 0:
 		velocity.x = direction * SPEED * run_speed
 		if velocity.y == 0:
-			if run_speed == 1:
-				animPlayer.play("Walk")
-			else:
-				animPlayer.play("Run")
+			animation_player.play("Walk" if run_speed == 1 else "Run")
 	else:
 		velocity.x = move_toward(velocity.x, 0, SPEED)
 		if velocity.y == 0:
-			animPlayer.play("Idle")
+			animation_player.play("Idle")
 	if direction == -1:
 		anim.flip_h = true
-		$AttackDirection.rotation_degrees = 180
+		$AttackDirection.rotation_degrees = TURN_LEFT_DEGREES
 	elif direction == 1:
 		anim.flip_h = false
 		$AttackDirection.rotation_degrees = 0
-	if Input.is_action_pressed("run") and not recovery and (Input.is_action_pressed("left") or Input.is_action_pressed("right")) :
-		run_speed = 1.5
-		stats.stamina -= stats.run_cost
-	else:
-		run_speed = 1
-	
-	if Input.is_action_pressed("block"):
-		if stats.stamina > 1 and recovery == false and velocity.y == 0:
-				state = BLOCK
-		
-	if Input.is_action_just_pressed("attack") and attack_cooldown == false and velocity.y == 0 and stats.stamina > stats.stamina_cost:
-		if not recovery:
-			if recovery == false:
-				state = ATTACK
-		
-	if Input.is_action_pressed("slide1") and velocity.x != 0 and Input.is_action_pressed("slide2") and velocity.y == 0:
-		if not recovery:
-			stats.stamina_cost = stats.slide_cost
-			if stats.stamina > stats.stamina_cost:
-				state = SLIDE
-		
-func block_state():
+
+
+func _update_run_speed() -> void:
+	if Input.is_action_pressed("run") and not recovery:
+		# При одновременном нажатии обеих клавиш направление равно нулю.
+		if Input.is_action_pressed("left") or Input.is_action_pressed("right"):
+			run_speed = SPRINT_MULTIPLIER
+			stats.stamina -= stats.run_cost
+			return
+	run_speed = 1.0
+
+
+func _update_ground_actions() -> void:
+	if recovery or velocity.y != 0:
+		return
+	if Input.is_action_pressed("block") and stats.stamina > 1:
+		state = BLOCK
+	if Input.is_action_just_pressed("attack") and not attack_cooldown:
+		if stats.stamina > stats.stamina_cost:
+			state = ATTACK
+	_try_slide()
+
+
+func _try_slide() -> void:
+	if Input.is_action_pressed("slide1") and Input.is_action_pressed("slide2") and velocity.x != 0:
+		stats.stamina_cost = stats.slide_cost
+		if stats.stamina > stats.stamina_cost:
+			state = SLIDE
+
+
+func block_state() -> void:
 	stats.stamina -= stats.block_cost
 	velocity.x = 0
-	animPlayer.play("Block")
+	animation_player.play("Block")
 	if Input.is_action_just_released("block") or recovery == true:
 		state = MOVE
-		
-func slide_state():
-	
-	animPlayer.play("Slide")
-	await animPlayer.animation_finished
+
+func slide_state() -> void:
+
+	animation_player.play("Slide")
+	await animation_player.animation_finished
 	state = MOVE
-	
-func attack_state():
+
+func attack_state() -> void:
+	await _play_combo_attack(0, &"Attack", ATTACK2)
+
+
+func attack2_state() -> void:
+	await _play_combo_attack(ATTACK2 - ATTACK, &"Attack2", ATTACK3)
+
+
+func attack3_state() -> void:
+	await _play_combo_attack(ATTACK3 - ATTACK, &"Attack3", ATTACK4)
+
+
+func attack4_state() -> void:
+	await _play_combo_attack(ATTACK4 - ATTACK, &"Attack4", ATTACK5)
+
+
+func attack5_state() -> void:
+	await _play_combo_attack(ATTACK5 - ATTACK, &"Attack5", ATTACK6)
+
+
+func attack6_state() -> void:
+	await _play_combo_attack(ATTACK6 - ATTACK, &"Attack6", MOVE)
+
+
+func _play_combo_attack(step: int, animation: StringName, next_state: int) -> void:
 	stats.stamina_cost = stats.attack_cost
-	damage_multiplir = 1
-	if Input.is_action_just_pressed("attack") and combo == true and  stats.stamina > stats.stamina_cost:
-		state = ATTACK2
-	velocity.x = 0
-	animPlayer.play("Attack")
-	await animPlayer.animation_finished
-	attack_freeze()
+	damage_multiplir = COMBO_DAMAGE_MULTIPLIERS[step]
+	if next_state != MOVE and Input.is_action_just_pressed("attack") and combo:
+		if stats.stamina > stats.stamina_cost:
+			state = next_state
+	if step == 0:
+		velocity.x = 0
+	animation_player.play(animation)
+	await animation_player.animation_finished
+	if step == 0:
+		attack_freeze()
 	state = MOVE
-	
-func attack2_state():
-	stats.stamina_cost = stats.attack_cost
-	damage_multiplir = 1.2
-	if Input.is_action_just_pressed("attack") and combo == true and  stats.stamina > stats.stamina_cost:
-		state = ATTACK3
-	animPlayer.play("Attack2")
-	await animPlayer.animation_finished
-	state = MOVE
-	
-func attack3_state():
-	stats.stamina_cost = stats.attack_cost
-	damage_multiplir = 1.4
-	if Input.is_action_just_pressed("attack") and combo == true and  stats.stamina > stats.stamina_cost:
-		state = ATTACK4
-	animPlayer.play("Attack3")
-	await animPlayer.animation_finished
-	state = MOVE
-	
-func attack4_state():
-	stats.stamina_cost = stats.attack_cost
-	damage_multiplir = 1.6
-	if Input.is_action_just_pressed("attack") and combo == true and stats.stamina > stats.stamina_cost:
-		state = ATTACK5
-	animPlayer.play("Attack4")
-	await animPlayer.animation_finished
-	state = MOVE
-	
-func attack5_state():
-	stats.stamina_cost = stats.attack_cost
-	damage_multiplir = 1.8
-	if Input.is_action_just_pressed("attack") and combo == true and stats.stamina > stats.stamina_cost:
-		state = ATTACK6
-	animPlayer.play("Attack5")
-	await animPlayer.animation_finished
-	state = MOVE
-	
-func attack6_state():
-	stats.stamina_cost = stats.attack_cost
-	damage_multiplir = 2
-	animPlayer.play("Attack6")
-	await animPlayer.animation_finished
-	state = MOVE
-	
-func combo1():
+
+
+func combo1() -> void:
 	combo = true
-	await animPlayer.animation_finished
+	await animation_player.animation_finished
 	combo = false
-	
-func attack_freeze():
+
+func attack_freeze() -> void:
 	attack_cooldown = true
 	await get_tree().create_timer(0.5).timeout
 	attack_cooldown = false
-	
-func damage_state():
+
+func damage_state() -> void:
 	state = MOVE
 
-func death_state():
+func death_state() -> void:
 	velocity.x = 0
-	animPlayer.play("Death")
-	await animPlayer.animation_finished
+	animation_player.play("Death")
+	await animation_player.animation_finished
 	queue_free()
 	get_tree().change_scene_to_file.bind("res://scn/Menu/menu.tscn").call_deferred()
-	
 
-	
-#func jump_state():	
-	#velocity.y = JUMP_VELOCITY
-	#animPlayer.play("Jump")
-	#await animPlayer.animation_finished
-	#state = MOVE
 
-func jump_state():
+func jump_state() -> void:
 	if velocity.y != 0 and jump_count == true:
 		jump_count = false
-		velocity.y = JUMP_VELOCITY * 0.9
-		animPlayer.play("DoubleJump")
-		await animPlayer.animation_finished
+		velocity.y = JUMP_VELOCITY * DOUBLE_JUMP_MULTIPLIER
+		animation_player.play("DoubleJump")
+		await animation_player.animation_finished
 		state = MOVE
 	elif is_on_floor() and not(Input.is_action_pressed("slide1")):
 		jump_count = true
 		velocity.y = JUMP_VELOCITY
-		animPlayer.play("Jump")
+		animation_player.play("Jump")
 		state = MOVE
 	else:
 		jump_count = false
 		state = MOVE
-	
-	
 
-func _on_damage_received (enemy_damage):
+
+func _on_damage_received(enemy_damage: Variant) -> void:
 	if state == BLOCK:
 		smack.play()
 		enemy_damage /= 2
@@ -252,20 +251,20 @@ func _on_damage_received (enemy_damage):
 	stats.health -= enemy_damage
 	if stats.health <= 0:
 		stats.health = 0
-		state = DEATH	
+		state = DEATH
 
 func _on_stats_no_stamina() -> void:
 	recovery = true
 	await get_tree().create_timer(2).timeout
 	recovery = false
-	
-func damage_anim():
-	hurt.play()
-	self.modulate = Color(1,0,0,1)
-	var tween = get_tree().create_tween()
-	tween.parallel().tween_property(self, "velocity", Vector2(0,0), 0.04)
-	tween.parallel().tween_property(self, "modulate", Color(1,1,1,1), 0.04)
 
-func steps():
+func damage_anim() -> void:
+	hurt.play()
+	self.modulate = Color.RED
+	var tween := get_tree().create_tween()
+	tween.parallel().tween_property(self, "velocity", Vector2.ZERO, DAMAGE_FLASH_DURATION)
+	tween.parallel().tween_property(self, "modulate", Color.WHITE, DAMAGE_FLASH_DURATION)
+
+func steps() -> void:
 	leafs.emitting = true
 	leafs.one_shot = true

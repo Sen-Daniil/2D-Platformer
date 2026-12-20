@@ -1,22 +1,22 @@
 extends Node2D
 
-
-@onready var player = $Player/Player
-
-var skeleton_preload = preload("res://scn/Mobs/skeleton.tscn")
-var goblin_preload = preload("res://scn/Mobs/goblin.tscn")
-var voln_count: int
-
-# Called when the node enters the scene tree for the first time.
+const SKELETON_SPAWN_LEFT = -250
+const SKELETON_SPAWN_RIGHT = -200
+const SKELETON_SPAWN_Y = 250
+const GOBLIN_SPAWN_LEFT = 2900
+const GOBLIN_SPAWN_RIGHT = 2910
+const GOBLIN_SPAWN_Y = 140
 
 
 
-# Called every frame. 'delta' is the elapsed time since the previous frame.
-func _process(_delta: float) -> void:
-	pass
+const SKELETON_SCENE = preload("res://scn/Mobs/skeleton.tscn")
+const GOBLIN_SCENE = preload("res://scn/Mobs/goblin.tscn")
 
-func enemy_spawn():
-	var rng = randi_range(1, 2)
+@onready var player: CharacterBody2D = $Player/Player
+
+
+func enemy_spawn() -> void:
+	var rng := randi_range(1, 2)
 	if rng == 1:
 		skeloton_spawn()
 	else:
@@ -24,22 +24,21 @@ func enemy_spawn():
 
 func _on_spawner_timeout() -> void:
 	enemy_spawn()
-	
+
 func _on_spawner_2_timeout() -> void:
 	enemy_spawn()
-	
-func skeloton_spawn():
-	var skeleton = skeleton_preload.instantiate()
-	skeleton.position = Vector2(randi_range(-250, -200),250)
+
+func skeloton_spawn() -> void:
+	var skeleton := SKELETON_SCENE.instantiate() as Node2D
+	var spawn_x := randi_range(SKELETON_SPAWN_LEFT, SKELETON_SPAWN_RIGHT)
+	skeleton.position = Vector2(spawn_x, SKELETON_SPAWN_Y)
 	$Mobs.add_child(skeleton)
-	
-func skeloton_spawn2():
-	var skeleton = skeleton_preload.instantiate()
-	skeleton.position = Vector2(randi_range(-250, -200),250)
-	$Mobs.add_child(skeleton)
-	
-func goblin_spawn():
-	var goblin = goblin_preload.instantiate()
-	goblin.position = Vector2(randi_range(2900, 2910),140)
+
+func skeloton_spawn2() -> void:
+	skeloton_spawn()
+
+
+func goblin_spawn() -> void:
+	var goblin := GOBLIN_SCENE.instantiate() as Node2D
+	goblin.position = Vector2(randi_range(GOBLIN_SPAWN_LEFT, GOBLIN_SPAWN_RIGHT), GOBLIN_SPAWN_Y)
 	$Mobs.add_child(goblin)
-	
